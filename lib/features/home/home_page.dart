@@ -255,7 +255,7 @@ class _HomePageState extends State<HomePage> {
                 pickup: pickupLocation,
                 destination: _destinationCoords,
                 fleet: mockFleet,
-                bottomOverlayPadding: hasDestination ? 108 : 0,
+                bottomOverlayPadding: hasDestination ? 176 : 0,
               ),
               if (hasDestination)
                 Positioned(

@@ -23,47 +23,52 @@ class RideSelectionPanel extends StatelessWidget {
     final carFare = formatIdr(estimateFareIdr(distanceKm, RideVehicle.car));
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        OjekSpacing.md,
-        OjekSpacing.sm,
-        OjekSpacing.md,
-        OjekSpacing.md,
-      ),
       decoration: BoxDecoration(
-        color: colors.bgCanvas,
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(OjekRadius.sheet),
+        ),
         border: Border(top: BorderSide(color: colors.borderSubtle)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: _VehicleChoiceTile(
-              icon: Icons.two_wheeler_rounded,
-              title: l10n.motorbike,
-              meta: l10n.motorbikeMeta,
-              fare: motorbikeFare,
-              selected: selectedVehicle == RideVehicle.motorbike,
-              onTap: () => onSelectVehicle(RideVehicle.motorbike),
+          const SizedBox(height: OjekSpacing.xs),
+          Container(
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(
+              color: colors.borderSubtle,
+              borderRadius: BorderRadius.circular(OjekRadius.pill),
             ),
           ),
-          const SizedBox(width: OjekSpacing.sm),
-          Expanded(
-            child: _VehicleChoiceTile(
-              icon: Icons.directions_car_rounded,
-              title: l10n.car,
-              meta: l10n.carMeta,
-              fare: carFare,
-              selected: selectedVehicle == RideVehicle.car,
-              onTap: () => onSelectVehicle(RideVehicle.car),
-            ),
+          const SizedBox(height: OjekSpacing.xs),
+          _VehicleOptionRow(
+            icon: Icons.two_wheeler_rounded,
+            title: l10n.motorbike,
+            meta: l10n.motorbikeMeta,
+            fare: motorbikeFare,
+            selected: selectedVehicle == RideVehicle.motorbike,
+            onTap: () => onSelectVehicle(RideVehicle.motorbike),
           ),
+          Divider(height: 1, indent: 72, color: colors.borderSubtle),
+          _VehicleOptionRow(
+            icon: Icons.directions_car_rounded,
+            title: l10n.car,
+            meta: l10n.carMeta,
+            fare: carFare,
+            selected: selectedVehicle == RideVehicle.car,
+            onTap: () => onSelectVehicle(RideVehicle.car),
+          ),
+          const SizedBox(height: OjekSpacing.xs),
         ],
       ),
     );
   }
 }
 
-class _VehicleChoiceTile extends StatelessWidget {
-  const _VehicleChoiceTile({
+class _VehicleOptionRow extends StatelessWidget {
+  const _VehicleOptionRow({
     required this.icon,
     required this.title,
     required this.meta,
@@ -83,46 +88,61 @@ class _VehicleChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     return Material(
-      color: selected ? colors.surfaceElevated : colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OjekRadius.md),
-        side: BorderSide(
-          color: selected ? colors.primaryAction : colors.borderSubtle,
-          width: selected ? 1.5 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: selected ? colors.surfaceElevated : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(OjekSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          padding: const EdgeInsets.symmetric(
+            horizontal: OjekSpacing.md,
+            vertical: 14,
+          ),
+          child: Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Icon(icon, size: 20, color: colors.inkPrimary),
-                  Text(
-                    fare,
-                    style: OjekTypography.telemetry.copyWith(
-                      color: colors.accentLive,
-                      fontSize: 13,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: selected ? colors.primaryAction : colors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(OjekRadius.md),
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: selected ? colors.primaryActionInk : colors.inkPrimary,
+                ),
+              ),
+              const SizedBox(width: OjekSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: OjekTypography.subtitle.copyWith(color: colors.inkPrimary),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: OjekSpacing.xs),
+              const SizedBox(width: OjekSpacing.sm),
               Text(
-                title,
-                style: OjekTypography.subtitle.copyWith(color: colors.inkPrimary),
+                fare,
+                style: OjekTypography.telemetry.copyWith(
+                  color: colors.inkPrimary,
+                  fontSize: 15,
+                ),
               ),
-              Text(
-                meta,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+              const SizedBox(width: OjekSpacing.xxs),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: colors.inkMuted,
               ),
             ],
           ),
