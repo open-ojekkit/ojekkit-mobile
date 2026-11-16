@@ -1,33 +1,10 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
+import 'package:ojekkit_mobile/features/home/models/ride_models.dart';
+import 'package:ojekkit_mobile/features/home/widgets/ride_selection_panel.dart';
+import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
 import 'package:ojekkit_mobile/l10n/locale_controller.dart';
-
-enum RideVehicle { motorbike, car }
-
-class _QuickPlace {
-  const _QuickPlace(this.name, this.distanceKm);
-
-  final String name;
-  final double distanceKm;
-}
-
-class _TripRecord {
-  const _TripRecord({
-    required this.vehicle,
-    required this.destination,
-    required this.fare,
-  });
-
-  final RideVehicle vehicle;
-  final String destination;
-  final String fare;
-}
-
-const _quickPlaces = <_QuickPlace>[
-  _QuickPlace('Mall Kelapa Gading', 3.4),
-  _QuickPlace('Stasiun Gambir', 9.2),
-  _QuickPlace('Grand Indonesia', 11.5),
-];
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -48,11 +25,12 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
   RideVehicle _vehicle = RideVehicle.motorbike;
-  String? _destination;
+  String? _destinationName;
+  LatLng? _destinationCoords;
   double _distanceKm = 3.4;
   bool _scheduleLater = false;
   int _navIndex = 0;
-  final List<_TripRecord> _trips = [];
+  final List<TripRecord> _trips = [];
 
   @override
   void dispose() {
@@ -60,46 +38,30 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  int _estimateFareIdr(double distanceKm, RideVehicle vehicle) {
-    final base = vehicle == RideVehicle.motorbike ? 5000 : 12000;
-    final perKm = vehicle == RideVehicle.motorbike ? 2500 : 4800;
-    return ((base + distanceKm * perKm) / 500).round() * 500;
-  }
-
-  String _formatIdr(int amount) {
-    final digits = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      final remaining = digits.length - i;
-      if (i > 0 && remaining % 3 == 0) buffer.write('.');
-      buffer.write(digits[i]);
-    }
-    return 'Rp$buffer';
-  }
-
-  void _selectDestination(String name, double distanceKm) {
-    _searchController.text = name;
+  void _selectQuickPlace(QuickPlace place) {
+    _searchController.text = place.name;
     setState(() {
-      _destination = name;
-      _distanceKm = distanceKm;
+      _destinationName = place.name;
+      _destinationCoords = place.location;
+      _distanceKm = place.distanceKm;
     });
   }
 
-  void _onVehicleTap(RideVehicle vehicle) {
+  void _clearDestination() {
+    _searchController.clear();
+    setState(() {
+      _destinationName = null;
+      _destinationCoords = null;
+    });
+  }
+
+  void _onVehicleSelected(RideVehicle vehicle) {
     setState(() => _vehicle = vehicle);
-    final destination = _destination;
-    if (destination == null || destination.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 2),
-          content: Text(context.l10n.selectDestinationHint),
-        ),
-      );
-      return;
-    }
+    final destination = _destinationName;
+    if (destination == null || destination.isEmpty) return;
 
     final l10n = context.l10n;
-    final fare = _formatIdr(_estimateFareIdr(_distanceKm, vehicle));
+    final fare = formatIdr(estimateFareIdr(_distanceKm, vehicle));
     final vehicleLabel = vehicle == RideVehicle.motorbike ? l10n.motorbike : l10n.car;
     final eta = vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
 
@@ -153,7 +115,7 @@ class _HomePageState extends State<HomePage> {
                 setState(() {
                   _trips.insert(
                     0,
-                    _TripRecord(vehicle: vehicle, destination: destination, fare: fare),
+                    TripRecord(vehicle: vehicle, destination: destination, fare: fare),
                   );
                   _navIndex = 1;
                 });
@@ -218,11 +180,11 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildHomeTab(OjekColors colors) {
     final l10n = context.l10n;
-    final hasDestination = _destination != null && _destination!.isNotEmpty;
+    final hasDestination = _destinationName != null && _destinationName!.isNotEmpty;
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
-    return ListView(
-      padding: EdgeInsets.zero,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           decoration: BoxDecoration(
@@ -240,7 +202,7 @@ class _HomePageState extends State<HomePage> {
                 OjekSpacing.md,
                 OjekSpacing.md,
                 OjekSpacing.md,
-                OjekSpacing.lg,
+                OjekSpacing.md,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,45 +211,36 @@ class _HomePageState extends State<HomePage> {
                     l10n.whereToToday,
                     style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
                   ),
-                  const SizedBox(height: OjekSpacing.sm),
+                  const SizedBox(height: OjekSpacing.xs),
                   _CombinedSearchBar(
                     controller: _searchController,
                     hint: l10n.searchDestination,
                     whenLabel: whenLabel,
+                    hasText: hasDestination,
                     onChanged: (value) => setState(() {
                       final trimmed = value.trim();
-                      _destination = trimmed.isEmpty ? null : trimmed;
+                      _destinationName = trimmed.isEmpty ? null : trimmed;
+                      _destinationCoords =
+                          trimmed.isEmpty ? null : const LatLng(-6.1650, 106.8900);
                       _distanceKm = 4.2;
                     }),
+                    onClear: _clearDestination,
                     onWhenTap: () => setState(() => _scheduleLater = !_scheduleLater),
                   ),
                   const SizedBox(height: OjekSpacing.sm),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: _quickPlaces.map((place) {
+                      children: quickPlaces.map((place) {
                         return Padding(
                           padding: const EdgeInsets.only(right: OjekSpacing.xs),
                           child: OjekChip(
                             label: place.name,
-                            selected: _destination == place.name,
-                            onTap: () => _selectDestination(place.name, place.distanceKm),
+                            selected: _destinationName == place.name,
+                            onTap: () => _selectQuickPlace(place),
                           ),
                         );
                       }).toList(),
-                    ),
-                  ),
-                  const SizedBox(height: OjekSpacing.md),
-                  RichText(
-                    text: TextSpan(
-                      style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-                      children: [
-                        TextSpan(text: '${l10n.heroHeadline} '),
-                        TextSpan(
-                          text: l10n.heroSubline,
-                          style: TextStyle(color: colors.accentLive),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -295,46 +248,26 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            OjekSpacing.md,
-            OjekSpacing.lg,
-            OjekSpacing.md,
-            OjekSpacing.lg,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Expanded(
+          child: Stack(
             children: [
-              Text(
-                l10n.chooseRideTitle,
-                style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+              OjekMapView(
+                pickup: pickupLocation,
+                destination: _destinationCoords,
+                fleet: mockFleet,
+                bottomOverlayPadding: hasDestination ? 108 : 0,
               ),
-              const SizedBox(height: OjekSpacing.sm),
-              SizedBox(
-                height: 112,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _BentoTile(
-                        title: l10n.motorbike,
-                        subtitle: l10n.motorbikeMeta,
-                        selected: _vehicle == RideVehicle.motorbike && hasDestination,
-                        onTap: () => _onVehicleTap(RideVehicle.motorbike),
-                      ),
-                    ),
-                    const SizedBox(width: OjekSpacing.sm),
-                    Expanded(
-                      child: _BentoTile(
-                        title: l10n.car,
-                        subtitle: l10n.carMeta,
-                        selected: _vehicle == RideVehicle.car && hasDestination,
-                        onTap: () => _onVehicleTap(RideVehicle.car),
-                      ),
-                    ),
-                  ],
+              if (hasDestination)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: RideSelectionPanel(
+                    distanceKm: _distanceKm,
+                    selectedVehicle: _vehicle,
+                    onSelectVehicle: _onVehicleSelected,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -451,21 +384,25 @@ class _CombinedSearchBar extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.whenLabel,
+    required this.hasText,
     required this.onChanged,
+    required this.onClear,
     required this.onWhenTap,
   });
 
   final TextEditingController controller;
   final String hint;
   final String whenLabel;
+  final bool hasText;
   final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
   final VoidCallback onWhenTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     return Container(
-      height: 52,
+      height: 50,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(OjekRadius.md),
@@ -490,10 +427,15 @@ class _CombinedSearchBar extends StatelessWidget {
               ),
             ),
           ),
+          if (hasText)
+            IconButton(
+              icon: Icon(Icons.close_rounded, size: 18, color: colors.inkSecondary),
+              onPressed: onClear,
+            ),
           Container(width: 1, height: 24, color: colors.borderSubtle),
           InkWell(
             onTap: onWhenTap,
-            borderRadius: BorderRadius.horizontal(
+            borderRadius: const BorderRadius.horizontal(
               right: Radius.circular(OjekRadius.md),
             ),
             child: Padding(
@@ -515,59 +457,6 @@ class _CombinedSearchBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _BentoTile extends StatelessWidget {
-  const _BentoTile({
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = OjekColors.of(context);
-    return Material(
-      color: selected ? colors.surfaceElevated : colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OjekRadius.lg),
-        side: BorderSide(
-          color: selected ? colors.primaryAction : colors.borderSubtle,
-          width: selected ? 1.5 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(OjekSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                title,
-                style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

@@ -1,19 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/features/home/home_page.dart';
+import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
 import 'package:ojekkit_mobile/main.dart';
 
 void main() {
-  testWidgets('HomePage books ride, updates Activity, and switches language', (tester) async {
+  testWidgets('HomePage shows OSM map, reveals Motorbike/Car on destination select, and books ride', (
+    tester,
+  ) async {
     await tester.pumpWidget(const OjekKitApp());
 
     expect(find.text('Where to today?'), findsOneWidget);
-    expect(find.text('Choose your ride'), findsOneWidget);
-    expect(find.text('Motorbike'), findsOneWidget);
-    expect(find.text('Car'), findsOneWidget);
+    expect(find.byType(OjekMapView), findsOneWidget);
+    expect(find.text('Motorbike'), findsNothing);
+    expect(find.text('Car'), findsNothing);
 
     await tester.tap(find.text('Mall Kelapa Gading'));
     await tester.pumpAndSettle();
+
+    expect(find.text('Motorbike'), findsOneWidget);
+    expect(find.text('Car'), findsOneWidget);
+    expect(find.text('Rp13.500'), findsOneWidget);
+    expect(find.text('Rp28.500'), findsOneWidget);
 
     await tester.tap(find.text('Car'));
     await tester.pumpAndSettle();
