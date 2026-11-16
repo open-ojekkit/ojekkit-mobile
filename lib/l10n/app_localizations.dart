@@ -221,8 +221,8 @@ abstract class AppLocalizations {
   /// No description provided for @swipeToBook.
   ///
   /// In en, this message translates to:
-  /// **'Pesan · {fare}'**
-  String swipeToBook(String fare);
+  /// **'Pesan'**
+  String get swipeToBook;
 
   /// No description provided for @confirmVehicle.
   ///

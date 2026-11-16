@@ -20,7 +20,7 @@
   "carMeta": "4 mnt · Maks. 4 kursi",
   "scheduleTitle": "Jadwal",
   "scheduleMeta": "Jemput: {when}",
-  "swipeToBook": "Pesan · {fare}",
+  "swipeToBook": "Pesan",
   "confirmVehicle": "Konfirmasi {vehicle}",
   "requestVehicle": "Pesan {vehicle} · {fare}",
   "mockRequestSent": "Pesanan {vehicle} ke {destination} dikirim.",

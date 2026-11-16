@@ -74,9 +74,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String swipeToBook(String fare) {
-    return 'Pesan · $fare';
-  }
+  String get swipeToBook => 'Pesan';
 
   @override
   String confirmVehicle(String vehicle) {

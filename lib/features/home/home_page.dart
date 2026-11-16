@@ -149,7 +149,6 @@ class _HomePageState extends State<HomePage> {
     final hasDestination = _destinationName != null && _destinationName!.isNotEmpty;
     final isRouteReady = hasPickup && hasDestination;
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
-    final activeFare = formatIdr(estimateFareIdr(_distanceKm, _vehicle));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,7 +301,7 @@ class _HomePageState extends State<HomePage> {
                                         OjekSpacing.md,
                                       ),
                                       child: OjekSwipeButton(
-                                        label: l10n.swipeToBook(activeFare),
+                                        label: l10n.swipeToBook,
                                         onConfirmed: _confirmCurrentRide,
                                       ),
                                     ),

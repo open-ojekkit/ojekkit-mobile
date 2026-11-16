@@ -28,11 +28,10 @@ void main() {
     expect(find.text('Motorbike'), findsOneWidget);
     expect(find.text('Car'), findsOneWidget);
     expect(find.byType(OjekSwipeButton), findsOneWidget);
-    expect(find.text('Pesan · Rp13.500'), findsOneWidget);
+    expect(find.text('Pesan'), findsOneWidget);
 
     await tester.tap(find.text('Car'));
     await tester.pumpAndSettle();
-    expect(find.text('Pesan · Rp28.500'), findsOneWidget);
 
     await tester.drag(find.byIcon(Icons.arrow_forward_rounded), const Offset(700, 0));
     await tester.pumpAndSettle();
