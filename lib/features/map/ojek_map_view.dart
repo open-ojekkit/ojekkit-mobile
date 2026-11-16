@@ -9,12 +9,14 @@ class OjekMapView extends StatefulWidget {
     super.key,
     required this.pickup,
     this.destination,
+    this.routePoints = const [],
     this.fleet = const [],
     this.bottomOverlayPadding = 0,
   });
 
   final LatLng pickup;
   final LatLng? destination;
+  final List<LatLng> routePoints;
   final List<FleetMarker> fleet;
   final double bottomOverlayPadding;
 
@@ -28,7 +30,9 @@ class _OjekMapViewState extends State<OjekMapView> {
   @override
   void didUpdateWidget(covariant OjekMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.destination != oldWidget.destination) {
+    if (widget.destination != oldWidget.destination ||
+        widget.pickup != oldWidget.pickup ||
+        widget.routePoints.length != oldWidget.routePoints.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _fitToRoute());
     }
   }
@@ -40,7 +44,10 @@ class _OjekMapViewState extends State<OjekMapView> {
       _mapController.move(widget.pickup, 15.2);
       return;
     }
-    final bounds = LatLngBounds.fromPoints([widget.pickup, dest]);
+    final boundsPoints = widget.routePoints.isNotEmpty
+        ? widget.routePoints
+        : [widget.pickup, dest];
+    final bounds = LatLngBounds.fromPoints(boundsPoints);
     _mapController.fitCamera(
       CameraFit.bounds(
         bounds: bounds,
@@ -76,9 +83,11 @@ class _OjekMapViewState extends State<OjekMapView> {
               PolylineLayer(
                 polylines: [
                   Polyline(
-                    points: [widget.pickup, widget.destination!],
-                    strokeWidth: 4,
-                    color: colors.primaryAction,
+                    points: widget.routePoints.isNotEmpty
+                        ? widget.routePoints
+                        : [widget.pickup, widget.destination!],
+                    strokeWidth: 4.5,
+                    color: colors.brandAccent,
                   ),
                 ],
               ),

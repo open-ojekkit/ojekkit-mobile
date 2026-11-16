@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
 import 'package:ojekkit_mobile/features/home/models/ride_models.dart';
+import 'package:ojekkit_mobile/features/home/widgets/place_suggestions_overlay.dart';
 import 'package:ojekkit_mobile/features/home/widgets/ride_selection_panel.dart';
 import 'package:ojekkit_mobile/features/home/widgets/route_prompt_panel.dart';
 import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
+import 'package:ojekkit_mobile/features/map/services/geocoding_service.dart';
+import 'package:ojekkit_mobile/features/map/services/location_service.dart';
+import 'package:ojekkit_mobile/features/map/services/routing_service.dart';
 import 'package:ojekkit_mobile/l10n/locale_controller.dart';
+
+enum _ActiveSearchField { pickup, destination }
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -13,11 +21,17 @@ class HomePage extends StatefulWidget {
     required this.localeController,
     required this.isDark,
     required this.onToggleTheme,
+    this.locationService,
+    this.geocodingService,
+    this.routingService,
   });
 
   final OjekLocaleController localeController;
   final bool isDark;
   final VoidCallback onToggleTheme;
+  final LocationService? locationService;
+  final GeocodingService? geocodingService;
+  final RoutingService? routingService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -26,11 +40,28 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _pickupController = TextEditingController();
   final _searchController = TextEditingController();
+  final _pickupFocus = FocusNode();
   final _searchFocus = FocusNode();
+
+  late final LocationService _locationService =
+      widget.locationService ?? GeolocatorLocationService();
+  late final GeocodingService _geocodingService =
+      widget.geocodingService ?? PhotonGeocodingService();
+  late final RoutingService _routingService =
+      widget.routingService ?? OsrmRoutingService();
+
+  Timer? _searchDebounce;
+  _ActiveSearchField? _activeField;
+  List<PlaceSuggestion> _suggestions = const [];
+  bool _isSearching = false;
+  bool _isLocating = false;
+
   RideVehicle _vehicle = RideVehicle.motorbike;
+  LatLng _pickupCoords = pickupLocation;
   String? _pickupAddress;
   String? _destinationName;
   LatLng? _destinationCoords;
+  List<LatLng> _routePoints = const [];
   double _distanceKm = 3.4;
   bool _scheduleLater = false;
   int _navIndex = 0;
@@ -38,32 +69,144 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _pickupController.dispose();
     _searchController.dispose();
+    _pickupFocus.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
 
-  void _useCurrentGpsPickup() {
-    const gpsAddress = 'Jl. Boulevard Barat Raya';
-    _pickupController.text = gpsAddress;
-    setState(() => _pickupAddress = gpsAddress);
+  Future<void> _useCurrentGpsPickup() async {
+    if (_isLocating) return;
+    setState(() => _isLocating = true);
+
+    try {
+      final coords = await _locationService.getCurrentPosition();
+      final address = await _geocodingService.reverse(coords);
+      if (!mounted) return;
+      _pickupController.text = address;
+      setState(() {
+        _pickupCoords = coords;
+        _pickupAddress = address;
+        _suggestions = const [];
+      });
+      await _refreshRoute();
+    } on LocationFailure catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(duration: const Duration(seconds: 2), content: Text(e.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 2),
+          content: Text('Unable to determine GPS location.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLocating = false);
+    }
   }
 
-  void _selectQuickPlace(QuickPlace place) {
+  void _onSearchQueryChanged(_ActiveSearchField field, String value) {
+    final trimmed = value.trim();
+    setState(() {
+      _activeField = field;
+      if (field == _ActiveSearchField.pickup) {
+        _pickupAddress = trimmed.isEmpty ? null : trimmed;
+      } else {
+        _destinationName = trimmed.isEmpty ? null : trimmed;
+        if (trimmed.isEmpty) {
+          _destinationCoords = null;
+          _routePoints = const [];
+        }
+      }
+    });
+
+    _searchDebounce?.cancel();
+    if (trimmed.length < 2) {
+      setState(() {
+        _suggestions = const [];
+        _isSearching = false;
+      });
+      return;
+    }
+
+    setState(() => _isSearching = true);
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final results = await _geocodingService.search(trimmed, bias: _pickupCoords);
+        if (!mounted) return;
+        setState(() {
+          _suggestions = results;
+          _isSearching = false;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _suggestions = const [];
+          _isSearching = false;
+        });
+      }
+    });
+  }
+
+  Future<void> _selectSuggestion(PlaceSuggestion item) async {
+    final field = _activeField ?? _ActiveSearchField.destination;
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _suggestions = const [];
+      _isSearching = false;
+      if (field == _ActiveSearchField.pickup) {
+        _pickupController.text = item.name;
+        _pickupAddress = item.name;
+        _pickupCoords = item.location;
+      } else {
+        _searchController.text = item.name;
+        _destinationName = item.name;
+        _destinationCoords = item.location;
+      }
+    });
+
+    await _refreshRoute();
+  }
+
+  Future<void> _selectQuickPlace(QuickPlace place) async {
+    FocusScope.of(context).unfocus();
     _searchController.text = place.name;
     setState(() {
+      _suggestions = const [];
+      _isSearching = false;
       _destinationName = place.name;
       _destinationCoords = place.location;
       _distanceKm = place.distanceKm;
     });
+    await _refreshRoute();
   }
 
   void _clearDestination() {
+    _searchDebounce?.cancel();
     _searchController.clear();
     setState(() {
       _destinationName = null;
       _destinationCoords = null;
+      _routePoints = const [];
+      _suggestions = const [];
+      _isSearching = false;
+    });
+  }
+
+  Future<void> _refreshRoute() async {
+    final dest = _destinationCoords;
+    if (dest == null) return;
+    final result = await _routingService.route(_pickupCoords, dest);
+    if (!mounted) return;
+    setState(() {
+      _routePoints = result.points;
+      _distanceKm = result.distanceKm;
     });
   }
 
@@ -182,24 +325,19 @@ class _HomePageState extends State<HomePage> {
                   _CombinedRouteInput(
                     pickupController: _pickupController,
                     destinationController: _searchController,
+                    pickupFocus: _pickupFocus,
                     destinationFocus: _searchFocus,
                     pickupHint: l10n.setPickupHint,
                     destinationHint: l10n.searchDestination,
                     whenLabel: whenLabel,
                     hasDestinationText: hasDestination,
                     hasPickupText: hasPickup,
-                    onPickupChanged: (value) => setState(() {
-                      final trimmed = value.trim();
-                      _pickupAddress = trimmed.isEmpty ? null : trimmed;
-                    }),
+                    isLocating: _isLocating,
+                    onPickupChanged: (v) =>
+                        _onSearchQueryChanged(_ActiveSearchField.pickup, v),
                     onUseCurrentGps: _useCurrentGpsPickup,
-                    onDestinationChanged: (value) => setState(() {
-                      final trimmed = value.trim();
-                      _destinationName = trimmed.isEmpty ? null : trimmed;
-                      _destinationCoords =
-                          trimmed.isEmpty ? null : const LatLng(-6.1650, 106.8900);
-                      _distanceKm = 4.2;
-                    }),
+                    onDestinationChanged: (v) =>
+                        _onSearchQueryChanged(_ActiveSearchField.destination, v),
                     onClearDestination: _clearDestination,
                     onWhenTap: () => setState(() => _scheduleLater = !_scheduleLater),
                   ),
@@ -228,10 +366,21 @@ class _HomePageState extends State<HomePage> {
           child: Stack(
             children: [
               OjekMapView(
-                pickup: pickupLocation,
+                pickup: _pickupCoords,
                 destination: _destinationCoords,
+                routePoints: _routePoints,
                 fleet: mockFleet,
                 bottomOverlayPadding: isRouteReady ? 336 : 116,
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: PlaceSuggestionsOverlay(
+                  suggestions: _suggestions,
+                  isLoading: _isSearching,
+                  onSelect: _selectSuggestion,
+                ),
               ),
               Positioned(
                 left: 0,
@@ -429,12 +578,14 @@ class _CombinedRouteInput extends StatelessWidget {
   const _CombinedRouteInput({
     required this.pickupController,
     required this.destinationController,
+    required this.pickupFocus,
     required this.destinationFocus,
     required this.pickupHint,
     required this.destinationHint,
     required this.whenLabel,
     required this.hasDestinationText,
     required this.hasPickupText,
+    required this.isLocating,
     required this.onPickupChanged,
     required this.onUseCurrentGps,
     required this.onDestinationChanged,
@@ -444,12 +595,14 @@ class _CombinedRouteInput extends StatelessWidget {
 
   final TextEditingController pickupController;
   final TextEditingController destinationController;
+  final FocusNode pickupFocus;
   final FocusNode destinationFocus;
   final String pickupHint;
   final String destinationHint;
   final String whenLabel;
   final bool hasDestinationText;
   final bool hasPickupText;
+  final bool isLocating;
   final ValueChanged<String> onPickupChanged;
   final VoidCallback onUseCurrentGps;
   final ValueChanged<String> onDestinationChanged;
@@ -478,6 +631,7 @@ class _CombinedRouteInput extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     controller: pickupController,
+                    focusNode: pickupFocus,
                     onChanged: onPickupChanged,
                     style: OjekTypography.body.copyWith(color: colors.inkPrimary),
                     decoration: InputDecoration(
@@ -489,15 +643,28 @@ class _CombinedRouteInput extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: Icon(
-                    Icons.my_location_rounded,
-                    size: 18,
-                    color: hasPickupText ? colors.accentLive : colors.primaryAction,
+                if (isLocating)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(colors.brandAccent),
+                      ),
+                    ),
+                  )
+                else
+                  IconButton(
+                    icon: Icon(
+                      Icons.my_location_rounded,
+                      size: 18,
+                      color: hasPickupText ? colors.accentLive : colors.primaryAction,
+                    ),
+                    tooltip: 'Use current GPS',
+                    onPressed: onUseCurrentGps,
                   ),
-                  tooltip: 'Use current GPS',
-                  onPressed: onUseCurrentGps,
-                ),
               ],
             ),
           ),
