@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
 import 'package:ojekkit_mobile/features/home/models/ride_models.dart';
 import 'package:ojekkit_mobile/features/home/widgets/ride_selection_panel.dart';
+import 'package:ojekkit_mobile/features/home/widgets/route_prompt_panel.dart';
 import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
 import 'package:ojekkit_mobile/l10n/locale_controller.dart';
 
@@ -24,6 +25,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
   RideVehicle _vehicle = RideVehicle.motorbike;
   String? _destinationName;
   LatLng? _destinationCoords;
@@ -35,6 +37,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -214,6 +217,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: OjekSpacing.xs),
                   _CombinedSearchBar(
                     controller: _searchController,
+                    focusNode: _searchFocus,
                     hint: l10n.searchDestination,
                     whenLabel: whenLabel,
                     hasText: hasDestination,
@@ -255,19 +259,24 @@ class _HomePageState extends State<HomePage> {
                 pickup: pickupLocation,
                 destination: _destinationCoords,
                 fleet: mockFleet,
-                bottomOverlayPadding: hasDestination ? 176 : 0,
+                bottomOverlayPadding: hasDestination ? 176 : 132,
               ),
-              if (hasDestination)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: RideSelectionPanel(
-                    distanceKm: _distanceKm,
-                    selectedVehicle: _vehicle,
-                    onSelectVehicle: _onVehicleSelected,
-                  ),
-                ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: hasDestination
+                    ? RideSelectionPanel(
+                        distanceKm: _distanceKm,
+                        selectedVehicle: _vehicle,
+                        onSelectVehicle: _onVehicleSelected,
+                      )
+                    : RoutePromptPanel(
+                        pickupAddress: 'Jl. Boulevard Barat Raya',
+                        destinationHint: l10n.searchDestination,
+                        onTapDestination: () => _searchFocus.requestFocus(),
+                      ),
+              ),
             ],
           ),
         ),
@@ -382,6 +391,7 @@ class _HomePageState extends State<HomePage> {
 class _CombinedSearchBar extends StatelessWidget {
   const _CombinedSearchBar({
     required this.controller,
+    required this.focusNode,
     required this.hint,
     required this.whenLabel,
     required this.hasText,
@@ -391,6 +401,7 @@ class _CombinedSearchBar extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final String hint;
   final String whenLabel;
   final bool hasText;
@@ -416,6 +427,7 @@ class _CombinedSearchBar extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              focusNode: focusNode,
               onChanged: onChanged,
               style: OjekTypography.body.copyWith(color: colors.inkPrimary),
               decoration: InputDecoration(

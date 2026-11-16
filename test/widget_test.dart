@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/features/home/home_page.dart';
+import 'package:ojekkit_mobile/features/home/widgets/route_prompt_panel.dart';
 import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
 import 'package:ojekkit_mobile/main.dart';
 
@@ -12,6 +13,8 @@ void main() {
 
     expect(find.text('Where to today?'), findsOneWidget);
     expect(find.byType(OjekMapView), findsOneWidget);
+    expect(find.byType(RoutePromptPanel), findsOneWidget);
+    expect(find.text('Jl. Boulevard Barat Raya'), findsOneWidget);
     expect(find.text('Motorbike'), findsNothing);
     expect(find.text('Car'), findsNothing);
 
