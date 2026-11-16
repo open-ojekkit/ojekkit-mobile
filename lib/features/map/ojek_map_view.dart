@@ -132,7 +132,9 @@ class _OjekMapViewState extends State<OjekMapView> {
             ),
           ],
         ),
-        Positioned(
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutExpo,
           left: OjekSpacing.sm,
           bottom: OjekSpacing.sm + widget.bottomOverlayPadding,
           child: Container(
@@ -151,7 +153,9 @@ class _OjekMapViewState extends State<OjekMapView> {
             ),
           ),
         ),
-        Positioned(
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutExpo,
           right: OjekSpacing.md,
           bottom: OjekSpacing.md + widget.bottomOverlayPadding,
           child: OjekIconButton(
