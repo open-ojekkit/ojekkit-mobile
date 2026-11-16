@@ -53,9 +53,7 @@ class _OjekMapViewState extends State<OjekMapView> {
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tileUrl = isDark
-        ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
-        : 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
+    const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     return Stack(
       children: [
@@ -72,6 +70,7 @@ class _OjekMapViewState extends State<OjekMapView> {
               urlTemplate: tileUrl,
               userAgentPackageName: 'org.ojekkit.ojekkit_mobile',
               evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
+              tileBuilder: isDark ? _darkTileBuilder : null,
             ),
             if (widget.destination != null)
               PolylineLayer(
@@ -165,4 +164,17 @@ class _OjekMapViewState extends State<OjekMapView> {
       ],
     );
   }
+}
+
+// Inverts and softens standard OSM tiles so dark mode stays legible without a paid dark-tile key.
+Widget _darkTileBuilder(BuildContext context, Widget tileWidget, TileImage tile) {
+  return ColorFiltered(
+    colorFilter: const ColorFilter.matrix(<double>[
+      -0.85, 0, 0, 0, 225,
+      0, -0.85, 0, 0, 230,
+      0, 0, -0.80, 0, 235,
+      0, 0, 0, 1, 0,
+    ]),
+    child: tileWidget,
+  );
 }
