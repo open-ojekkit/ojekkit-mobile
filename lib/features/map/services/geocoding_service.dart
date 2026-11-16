@@ -24,14 +24,29 @@ class PhotonGeocodingService implements GeocodingService {
   PhotonGeocodingService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+  static const _headers = <String, String>{
+    'User-Agent': 'org.ojekkit.ojekkit_mobile/1.0',
+    'Accept': 'application/json',
+  };
 
   @override
   Future<List<PlaceSuggestion>> search(String query, {LatLng? bias}) async {
     final trimmed = query.trim();
     if (trimmed.length < 2) return const [];
 
+    try {
+      final photonResults = await _searchPhoton(trimmed, bias: bias);
+      if (photonResults.isNotEmpty) return photonResults;
+    } catch (_) {
+      // Fall through to Nominatim if Photon is blocked or times out.
+    }
+
+    return _searchNominatim(trimmed);
+  }
+
+  Future<List<PlaceSuggestion>> _searchPhoton(String query, {LatLng? bias}) async {
     final params = <String, String>{
-      'q': trimmed,
+      'q': query,
       'limit': '6',
       if (bias != null) ...{
         'lat': bias.latitude.toStringAsFixed(5),
@@ -40,12 +55,41 @@ class PhotonGeocodingService implements GeocodingService {
     };
 
     final uri = Uri.https('photon.komoot.io', '/api/', params);
-    final response = await _client.get(uri).timeout(const Duration(seconds: 6));
+    final response = await _client.get(uri, headers: _headers).timeout(const Duration(seconds: 5));
     if (response.statusCode != 200) return const [];
 
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final features = (body['features'] as List<dynamic>? ?? const []);
-    return features.map(_parseFeature).whereType<PlaceSuggestion>().toList();
+    return features.map(_parsePhotonFeature).whereType<PlaceSuggestion>().toList();
+  }
+
+  Future<List<PlaceSuggestion>> _searchNominatim(String query) async {
+    final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+      'q': query,
+      'format': 'jsonv2',
+      'limit': '6',
+    });
+    final response = await _client.get(uri, headers: _headers).timeout(const Duration(seconds: 6));
+    if (response.statusCode != 200) return const [];
+
+    final items = jsonDecode(response.body) as List<dynamic>;
+    return items.map((raw) {
+      if (raw is! Map<String, dynamic>) return null;
+      final lat = double.tryParse(raw['lat']?.toString() ?? '');
+      final lon = double.tryParse(raw['lon']?.toString() ?? '');
+      final displayName = raw['display_name'] as String?;
+      if (lat == null || lon == null || displayName == null || displayName.isEmpty) {
+        return null;
+      }
+      final parts = displayName.split(',').map((s) => s.trim()).toList();
+      final name = parts.first;
+      final subtitle = parts.skip(1).take(3).join(', ');
+      return PlaceSuggestion(
+        name: name,
+        subtitle: subtitle,
+        location: LatLng(lat, lon),
+      );
+    }).whereType<PlaceSuggestion>().toList();
   }
 
   @override
@@ -56,12 +100,12 @@ class PhotonGeocodingService implements GeocodingService {
     });
 
     try {
-      final response = await _client.get(uri).timeout(const Duration(seconds: 6));
+      final response = await _client.get(uri, headers: _headers).timeout(const Duration(seconds: 5));
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         final features = (body['features'] as List<dynamic>? ?? const []);
         if (features.isNotEmpty) {
-          final parsed = _parseFeature(features.first);
+          final parsed = _parsePhotonFeature(features.first);
           if (parsed != null) return parsed.name;
         }
       }
@@ -72,7 +116,7 @@ class PhotonGeocodingService implements GeocodingService {
     return '${point.latitude.toStringAsFixed(4)}, ${point.longitude.toStringAsFixed(4)}';
   }
 
-  PlaceSuggestion? _parseFeature(dynamic raw) {
+  PlaceSuggestion? _parsePhotonFeature(dynamic raw) {
     if (raw is! Map<String, dynamic>) return null;
     final geometry = raw['geometry'] as Map<String, dynamic>?;
     final coords = geometry?['coordinates'] as List<dynamic>?;
