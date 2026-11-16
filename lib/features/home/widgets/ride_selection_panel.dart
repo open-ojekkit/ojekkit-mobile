@@ -26,7 +26,7 @@ class RideSelectionPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _VehicleOptionRow(
+        _VehicleSelectorRow(
           icon: Icons.two_wheeler_rounded,
           title: l10n.motorbike,
           seats: 1,
@@ -36,7 +36,7 @@ class RideSelectionPanel extends StatelessWidget {
           selected: selectedVehicle == RideVehicle.motorbike,
           onTap: () => onSelectVehicle(RideVehicle.motorbike),
         ),
-        _VehicleOptionRow(
+        _VehicleSelectorRow(
           icon: Icons.directions_car_rounded,
           title: l10n.car,
           seats: 4,
@@ -51,8 +51,8 @@ class RideSelectionPanel extends StatelessWidget {
   }
 }
 
-class _VehicleOptionRow extends StatelessWidget {
-  const _VehicleOptionRow({
+class _VehicleSelectorRow extends StatelessWidget {
+  const _VehicleSelectorRow({
     required this.icon,
     required this.title,
     required this.seats,
@@ -79,19 +79,29 @@ class _VehicleOptionRow extends StatelessWidget {
       color: selected ? colors.surfaceElevated : Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: OjekSpacing.md,
-            vertical: 12,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color: selected ? colors.brandAccent : Colors.transparent,
+                width: 3,
+              ),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(
+            13,
+            12,
+            OjekSpacing.md,
+            12,
           ),
           child: Row(
             children: [
               SizedBox(
-                width: 40,
+                width: 38,
                 child: Icon(
                   icon,
                   size: 28,
-                  color: selected ? colors.accentLive : colors.inkSecondary,
+                  color: selected ? colors.brandAccent : colors.inkSecondary,
                 ),
               ),
               const SizedBox(width: OjekSpacing.sm),
@@ -150,10 +160,48 @@ class _VehicleOptionRow extends StatelessWidget {
                     ),
                 ],
               ),
+              const SizedBox(width: OjekSpacing.sm),
+              _RadioIndicator(selected: selected),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RadioIndicator extends StatelessWidget {
+  const _RadioIndicator({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = OjekColors.of(context);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? colors.brandAccent : Colors.transparent,
+        border: Border.all(
+          color: selected ? colors.brandAccent : colors.borderSubtle,
+          width: 1.5,
+        ),
+      ),
+      child: selected
+          ? Center(
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: colors.brandAccentInk,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
+          : null,
     );
   }
 }
