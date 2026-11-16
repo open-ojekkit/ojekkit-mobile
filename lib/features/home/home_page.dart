@@ -58,6 +58,7 @@ class _HomePageState extends State<HomePage> {
 
   RideVehicle _vehicle = RideVehicle.motorbike;
   LatLng _pickupCoords = pickupLocation;
+  bool _hasValidPickup = false;
   String? _pickupAddress;
   String? _destinationName;
   LatLng? _destinationCoords;
@@ -88,6 +89,7 @@ class _HomePageState extends State<HomePage> {
       _pickupController.text = address;
       setState(() {
         _pickupCoords = coords;
+        _hasValidPickup = true;
         _pickupAddress = address;
         _suggestions = const [];
       });
@@ -116,12 +118,12 @@ class _HomePageState extends State<HomePage> {
       _activeField = field;
       if (field == _ActiveSearchField.pickup) {
         _pickupAddress = trimmed.isEmpty ? null : trimmed;
+        _hasValidPickup = false;
+        _routePoints = const [];
       } else {
         _destinationName = trimmed.isEmpty ? null : trimmed;
-        if (trimmed.isEmpty) {
-          _destinationCoords = null;
-          _routePoints = const [];
-        }
+        _destinationCoords = null;
+        _routePoints = const [];
       }
     });
 
@@ -164,6 +166,7 @@ class _HomePageState extends State<HomePage> {
         _pickupController.text = item.name;
         _pickupAddress = item.name;
         _pickupCoords = item.location;
+        _hasValidPickup = true;
       } else {
         _searchController.text = item.name;
         _destinationName = item.name;
@@ -290,7 +293,7 @@ class _HomePageState extends State<HomePage> {
     final l10n = context.l10n;
     final hasPickup = _pickupAddress != null && _pickupAddress!.isNotEmpty;
     final hasDestination = _destinationName != null && _destinationName!.isNotEmpty;
-    final isRouteReady = hasPickup && hasDestination;
+    final isRouteReady = _hasValidPickup && _destinationCoords != null;
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
     return Column(
