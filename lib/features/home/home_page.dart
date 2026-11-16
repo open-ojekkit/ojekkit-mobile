@@ -1,28 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
+import 'package:ojekkit_mobile/l10n/locale_controller.dart';
 
 enum RideVehicle { motorbike, car }
 
-const _navItems = <OjekNavItem>[
-  OjekNavItem(
-    icon: Icons.home_outlined,
-    activeIcon: Icons.home_rounded,
-    label: 'Home',
-  ),
-  OjekNavItem(
-    icon: Icons.receipt_long_outlined,
-    activeIcon: Icons.receipt_long_rounded,
-    label: 'Activity',
-  ),
-  OjekNavItem(
-    icon: Icons.person_outline_rounded,
-    activeIcon: Icons.person_rounded,
-    label: 'Account',
-  ),
-];
-
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.localeController});
+
+  final OjekLocaleController localeController;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -60,28 +45,30 @@ class _HomePageState extends State<HomePage> {
 
   void _selectAndConfirm(RideVehicle vehicle) {
     setState(() => _vehicle = vehicle);
+    final l10n = context.l10n;
     const distanceKm = 3.4;
     final fare = _formatIdr(_estimateFareIdr(distanceKm, vehicle));
-    final vehicleLabel = vehicle == RideVehicle.motorbike ? 'Motorbike' : 'Car';
+    final vehicleLabel = vehicle == RideVehicle.motorbike ? l10n.motorbike : l10n.car;
     final eta = vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
 
     showOjekBottomSheet<void>(
       context: context,
       builder: (ctx) {
         final colors = OjekColors.of(ctx);
+        final sheetL10n = ctx.l10n;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Confirm $vehicleLabel',
+              sheetL10n.confirmVehicle(vehicleLabel),
               style: OjekTypography.title.copyWith(color: colors.inkPrimary),
             ),
             const SizedBox(height: OjekSpacing.sm),
             OjekRouteHeader(
-              originTitle: 'Pickup',
+              originTitle: sheetL10n.pickup,
               originAddress: 'Jl. Boulevard Barat Raya',
-              destinationTitle: 'Destination',
+              destinationTitle: sheetL10n.destination,
               destinationAddress: _destination,
             ),
             const SizedBox(height: OjekSpacing.md),
@@ -106,14 +93,14 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: OjekSpacing.md),
             OjekButton(
-              label: 'Request $vehicleLabel · $fare',
+              label: sheetL10n.requestVehicle(vehicleLabel, fare),
               expanded: true,
               size: OjekButtonSize.lg,
               onPressed: () {
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Mock $vehicleLabel request sent to $_destination.'),
+                    content: Text(sheetL10n.mockRequestSent(vehicleLabel, _destination)),
                   ),
                 );
               },
@@ -127,8 +114,25 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
-    final motorbikeFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.motorbike));
-    final carFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.car));
+    final l10n = context.l10n;
+
+    final navItems = <OjekNavItem>[
+      OjekNavItem(
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+        label: l10n.navHome,
+      ),
+      OjekNavItem(
+        icon: Icons.receipt_long_outlined,
+        activeIcon: Icons.receipt_long_rounded,
+        label: l10n.navActivity,
+      ),
+      OjekNavItem(
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
+        label: l10n.navAccount,
+      ),
+    ];
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -145,75 +149,18 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    OjekSpacing.md,
-                    OjekSpacing.lg,
-                    OjekSpacing.md,
-                    OjekSpacing.md,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Where to today?',
-                        style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-                      ),
-                      const SizedBox(height: OjekSpacing.md),
-                      OjekSearchField(
-                        controller: _searchController,
-                        hint: 'Search destination',
-                        onChanged: (value) => setState(() {
-                          _query = value;
-                          if (value.trim().isNotEmpty) {
-                            _destination = value.trim();
-                          }
-                        }),
-                        onClear: _query.isEmpty
-                            ? null
-                            : () {
-                                _searchController.clear();
-                                setState(() {
-                                  _query = '';
-                                  _destination = 'Mall Kelapa Gading';
-                                });
-                              },
-                      ),
-                      const SizedBox(height: OjekSpacing.lg),
-                      OjekRouteHeader(
-                        originTitle: 'Current Location',
-                        originAddress: 'Jl. Boulevard Barat Raya',
-                        destinationTitle: 'Destination',
-                        destinationAddress: _destination,
-                      ),
-                      const SizedBox(height: OjekSpacing.md),
-                      Expanded(
-                        child: _RideOptionTile(
-                          icon: Icons.two_wheeler_rounded,
-                          title: 'Motorbike',
-                          meta: '2 min · 1 passenger',
-                          fare: motorbikeFare,
-                          selected: _vehicle == RideVehicle.motorbike,
-                          onTap: () => _selectAndConfirm(RideVehicle.motorbike),
-                        ),
-                      ),
-                      const SizedBox(height: OjekSpacing.sm),
-                      Expanded(
-                        child: _RideOptionTile(
-                          icon: Icons.directions_car_rounded,
-                          title: 'Car',
-                          meta: '4 min · Up to 4 seats',
-                          fare: carFare,
-                          selected: _vehicle == RideVehicle.car,
-                          onTap: () => _selectAndConfirm(RideVehicle.car),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                child: switch (_navIndex) {
+                  0 => _buildRideTab(colors),
+                  1 => OjekEmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: l10n.activityEmptyTitle,
+                      description: l10n.activityEmptyDesc,
+                    ),
+                  _ => _buildAccountTab(colors),
+                },
               ),
               OjekBottomNav(
-                items: _navItems,
+                items: navItems,
                 selectedIndex: _navIndex,
                 onChanged: (index) => setState(() => _navIndex = index),
               ),
@@ -221,6 +168,120 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildRideTab(OjekColors colors) {
+    final l10n = context.l10n;
+    final motorbikeFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.motorbike));
+    final carFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.car));
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OjekSpacing.md,
+        OjekSpacing.lg,
+        OjekSpacing.md,
+        OjekSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.whereToToday,
+            style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+          ),
+          const SizedBox(height: OjekSpacing.md),
+          OjekSearchField(
+            controller: _searchController,
+            hint: l10n.searchDestination,
+            onChanged: (value) => setState(() {
+              _query = value;
+              if (value.trim().isNotEmpty) {
+                _destination = value.trim();
+              }
+            }),
+            onClear: _query.isEmpty
+                ? null
+                : () {
+                    _searchController.clear();
+                    setState(() {
+                      _query = '';
+                      _destination = 'Mall Kelapa Gading';
+                    });
+                  },
+          ),
+          const SizedBox(height: OjekSpacing.lg),
+          OjekRouteHeader(
+            originTitle: l10n.currentLocation,
+            originAddress: 'Jl. Boulevard Barat Raya',
+            destinationTitle: l10n.destination,
+            destinationAddress: _destination,
+          ),
+          const SizedBox(height: OjekSpacing.md),
+          Expanded(
+            child: _RideOptionTile(
+              icon: Icons.two_wheeler_rounded,
+              title: l10n.motorbike,
+              meta: l10n.motorbikeMeta,
+              fare: motorbikeFare,
+              selected: _vehicle == RideVehicle.motorbike,
+              onTap: () => _selectAndConfirm(RideVehicle.motorbike),
+            ),
+          ),
+          const SizedBox(height: OjekSpacing.sm),
+          Expanded(
+            child: _RideOptionTile(
+              icon: Icons.directions_car_rounded,
+              title: l10n.car,
+              meta: l10n.carMeta,
+              fare: carFare,
+              selected: _vehicle == RideVehicle.car,
+              onTap: () => _selectAndConfirm(RideVehicle.car),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccountTab(OjekColors colors) {
+    final l10n = context.l10n;
+    final currentCode = widget.localeController.value.languageCode;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        OjekSpacing.md,
+        OjekSpacing.lg,
+        OjekSpacing.md,
+        OjekSpacing.md,
+      ),
+      children: [
+        Text(
+          l10n.accountTitle,
+          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+        ),
+        const SizedBox(height: OjekSpacing.lg),
+        Text(
+          l10n.languageLabel,
+          style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+        ),
+        const SizedBox(height: OjekSpacing.sm),
+        Wrap(
+          spacing: OjekSpacing.xs,
+          children: [
+            OjekChip(
+              label: l10n.languageEnglish,
+              selected: currentCode == 'en',
+              onTap: () => widget.localeController.setLocale(const Locale('en')),
+            ),
+            OjekChip(
+              label: l10n.languageIndonesian,
+              selected: currentCode == 'id',
+              onTap: () => widget.localeController.setLocale(const Locale('id')),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
