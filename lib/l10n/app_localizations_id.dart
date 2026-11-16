@@ -19,6 +19,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchDestination => 'Cari tujuan';
 
   @override
+  String get selectDestinationHint => 'Pilih tujuan terlebih dahulu';
+
+  @override
+  String fromFare(String fare) {
+    return 'Mulai $fare';
+  }
+
+  @override
   String get currentLocation => 'Lokasi Saat Ini';
 
   @override
@@ -51,7 +59,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String mockRequestSent(String vehicle, String destination) {
-    return 'Permintaan $vehicle ke $destination terkirim (simulasi).';
+    return 'Pesanan $vehicle ke $destination dikirim.';
   }
 
   @override
@@ -64,6 +72,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get navAccount => 'Akun';
 
   @override
+  String get activityTitle => 'Aktivitas';
+
+  @override
   String get activityEmptyTitle => 'Belum ada perjalanan';
 
   @override
@@ -72,6 +83,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get accountTitle => 'Akun';
+
+  @override
+  String get appearanceLabel => 'Mode Gelap';
 
   @override
   String get languageLabel => 'Bahasa';

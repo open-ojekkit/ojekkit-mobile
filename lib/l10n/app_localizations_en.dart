@@ -19,6 +19,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchDestination => 'Search destination';
 
   @override
+  String get selectDestinationHint => 'Pick a destination first';
+
+  @override
+  String fromFare(String fare) {
+    return 'From $fare';
+  }
+
+  @override
   String get currentLocation => 'Current Location';
 
   @override
@@ -51,7 +59,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mockRequestSent(String vehicle, String destination) {
-    return 'Mock $vehicle request sent to $destination.';
+    return '$vehicle requested to $destination.';
   }
 
   @override
@@ -64,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
+  String get activityTitle => 'Activity';
+
+  @override
   String get activityEmptyTitle => 'No recent trips';
 
   @override
@@ -72,6 +83,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTitle => 'Account';
+
+  @override
+  String get appearanceLabel => 'Dark Appearance';
 
   @override
   String get languageLabel => 'Language';

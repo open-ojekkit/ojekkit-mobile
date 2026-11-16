@@ -20,6 +20,7 @@ class OjekKitApp extends StatefulWidget {
 
 class _OjekKitAppState extends State<OjekKitApp> {
   final _localeController = OjekLocaleController();
+  bool _isDark = true;
 
   @override
   void dispose() {
@@ -45,8 +46,12 @@ class _OjekKitAppState extends State<OjekKitApp> {
           ],
           theme: OjekTheme.light(),
           darkTheme: OjekTheme.dark(),
-          themeMode: ThemeMode.dark,
-          home: HomePage(localeController: _localeController),
+          themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
+          home: HomePage(
+            localeController: _localeController,
+            isDark: _isDark,
+            onToggleTheme: () => setState(() => _isDark = !_isDark),
+          ),
         );
       },
     );

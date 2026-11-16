@@ -4,10 +4,42 @@ import 'package:ojekkit_mobile/l10n/locale_controller.dart';
 
 enum RideVehicle { motorbike, car }
 
+class _QuickPlace {
+  const _QuickPlace(this.name, this.distanceKm);
+
+  final String name;
+  final double distanceKm;
+}
+
+class _TripRecord {
+  const _TripRecord({
+    required this.vehicle,
+    required this.destination,
+    required this.fare,
+  });
+
+  final RideVehicle vehicle;
+  final String destination;
+  final String fare;
+}
+
+const _quickPlaces = <_QuickPlace>[
+  _QuickPlace('Mall Kelapa Gading', 3.4),
+  _QuickPlace('Stasiun Gambir', 9.2),
+  _QuickPlace('Grand Indonesia', 11.5),
+];
+
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.localeController});
+  const HomePage({
+    super.key,
+    required this.localeController,
+    required this.isDark,
+    required this.onToggleTheme,
+  });
 
   final OjekLocaleController localeController;
+  final bool isDark;
+  final VoidCallback onToggleTheme;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -15,14 +47,17 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
   RideVehicle _vehicle = RideVehicle.motorbike;
-  String _destination = 'Mall Kelapa Gading';
-  String _query = '';
+  String? _destination;
+  double _distanceKm = 3.4;
   int _navIndex = 0;
+  final List<_TripRecord> _trips = [];
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -43,11 +78,26 @@ class _HomePageState extends State<HomePage> {
     return 'Rp$buffer';
   }
 
-  void _selectAndConfirm(RideVehicle vehicle) {
+  void _selectDestination(String name, double distanceKm) {
+    _searchController.text = name;
+    setState(() {
+      _destination = name;
+      _distanceKm = distanceKm;
+    });
+  }
+
+  void _onVehicleTap(RideVehicle vehicle) {
     setState(() => _vehicle = vehicle);
+    final destination = _destination;
+    if (destination == null || destination.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.selectDestinationHint)),
+      );
+      return;
+    }
+
     final l10n = context.l10n;
-    const distanceKm = 3.4;
-    final fare = _formatIdr(_estimateFareIdr(distanceKm, vehicle));
+    final fare = _formatIdr(_estimateFareIdr(_distanceKm, vehicle));
     final vehicleLabel = vehicle == RideVehicle.motorbike ? l10n.motorbike : l10n.car;
     final eta = vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
 
@@ -69,7 +119,7 @@ class _HomePageState extends State<HomePage> {
               originTitle: sheetL10n.pickup,
               originAddress: 'Jl. Boulevard Barat Raya',
               destinationTitle: sheetL10n.destination,
-              destinationAddress: _destination,
+              destinationAddress: destination,
             ),
             const SizedBox(height: OjekSpacing.md),
             Row(
@@ -81,9 +131,9 @@ class _HomePageState extends State<HomePage> {
                       : Icons.directions_car_rounded,
                   value: eta,
                 ),
-                const OjekSpecTile(
+                OjekSpecTile(
                   icon: Icons.route_rounded,
-                  value: '3.4 km',
+                  value: '${_distanceKm.toStringAsFixed(1)} km',
                 ),
                 OjekSpecTile(
                   icon: Icons.payments_outlined,
@@ -98,9 +148,15 @@ class _HomePageState extends State<HomePage> {
               size: OjekButtonSize.lg,
               onPressed: () {
                 Navigator.of(ctx).pop();
+                setState(() {
+                  _trips.insert(
+                    0,
+                    _TripRecord(vehicle: vehicle, destination: destination, fare: fare),
+                  );
+                });
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(sheetL10n.mockRequestSent(vehicleLabel, _destination)),
+                    content: Text(sheetL10n.mockRequestSent(vehicleLabel, destination)),
                   ),
                 );
               },
@@ -150,12 +206,8 @@ class _HomePageState extends State<HomePage> {
             children: [
               Expanded(
                 child: switch (_navIndex) {
-                  0 => _buildRideTab(colors),
-                  1 => OjekEmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: l10n.activityEmptyTitle,
-                      description: l10n.activityEmptyDesc,
-                    ),
+                  0 => _buildHomeTab(colors),
+                  1 => _buildActivityTab(colors),
                   _ => _buildAccountTab(colors),
                 },
               ),
@@ -171,69 +223,138 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildRideTab(OjekColors colors) {
+  Widget _buildHomeTab(OjekColors colors) {
     final l10n = context.l10n;
-    final motorbikeFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.motorbike));
-    final carFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.car));
+    final hasDestination = _destination != null && _destination!.isNotEmpty;
+    final motorbikePrice = hasDestination
+        ? _formatIdr(_estimateFareIdr(_distanceKm, RideVehicle.motorbike))
+        : l10n.fromFare('Rp5.000');
+    final carPrice = hasDestination
+        ? _formatIdr(_estimateFareIdr(_distanceKm, RideVehicle.car))
+        : l10n.fromFare('Rp12.000');
 
-    return Padding(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        OjekSpacing.md,
+        OjekSpacing.lg,
+        OjekSpacing.md,
+        OjekSpacing.lg,
+      ),
+      children: [
+        Text(
+          l10n.whereToToday,
+          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+        ),
+        const SizedBox(height: OjekSpacing.md),
+        OjekSearchField(
+          controller: _searchController,
+          hint: l10n.searchDestination,
+          onChanged: (value) => setState(() {
+            final trimmed = value.trim();
+            _destination = trimmed.isEmpty ? null : trimmed;
+            _distanceKm = 4.2;
+          }),
+          onClear: _destination == null
+              ? null
+              : () {
+                  _searchController.clear();
+                  setState(() => _destination = null);
+                },
+        ),
+        const SizedBox(height: OjekSpacing.sm),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _quickPlaces.map((place) {
+              return Padding(
+                padding: const EdgeInsets.only(right: OjekSpacing.xs),
+                child: OjekChip(
+                  label: place.name,
+                  selected: _destination == place.name,
+                  onTap: () => _selectDestination(place.name, place.distanceKm),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: OjekSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: _VehicleChoiceCard(
+                icon: Icons.two_wheeler_rounded,
+                title: l10n.motorbike,
+                meta: l10n.motorbikeMeta,
+                price: motorbikePrice,
+                selected: _vehicle == RideVehicle.motorbike && hasDestination,
+                onTap: () => _onVehicleTap(RideVehicle.motorbike),
+              ),
+            ),
+            const SizedBox(width: OjekSpacing.sm),
+            Expanded(
+              child: _VehicleChoiceCard(
+                icon: Icons.directions_car_rounded,
+                title: l10n.car,
+                meta: l10n.carMeta,
+                price: carPrice,
+                selected: _vehicle == RideVehicle.car && hasDestination,
+                onTap: () => _onVehicleTap(RideVehicle.car),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActivityTab(OjekColors colors) {
+    final l10n = context.l10n;
+    if (_trips.isEmpty) {
+      return OjekEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: l10n.activityEmptyTitle,
+        description: l10n.activityEmptyDesc,
+      );
+    }
+
+    return ListView(
       padding: const EdgeInsets.fromLTRB(
         OjekSpacing.md,
         OjekSpacing.lg,
         OjekSpacing.md,
         OjekSpacing.md,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.whereToToday,
-            style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-          ),
-          const SizedBox(height: OjekSpacing.md),
-          OjekSearchField(
-            controller: _searchController,
-            hint: l10n.searchDestination,
-            onChanged: (value) => setState(() {
-              _query = value;
-              if (value.trim().isNotEmpty) {
-                _destination = value.trim();
-              }
-            }),
-            onClear: _query.isEmpty
-                ? null
-                : () {
-                    _searchController.clear();
-                    setState(() {
-                      _query = '';
-                      _destination = 'Mall Kelapa Gading';
-                    });
-                  },
-          ),
-          const SizedBox(height: OjekSpacing.md),
-          Expanded(
-            child: _RideOptionTile(
-              icon: Icons.two_wheeler_rounded,
-              title: l10n.motorbike,
-              meta: l10n.motorbikeMeta,
-              fare: motorbikeFare,
-              selected: _vehicle == RideVehicle.motorbike,
-              onTap: () => _selectAndConfirm(RideVehicle.motorbike),
-            ),
-          ),
-          const SizedBox(height: OjekSpacing.sm),
-          Expanded(
-            child: _RideOptionTile(
-              icon: Icons.directions_car_rounded,
-              title: l10n.car,
-              meta: l10n.carMeta,
-              fare: carFare,
-              selected: _vehicle == RideVehicle.car,
-              onTap: () => _selectAndConfirm(RideVehicle.car),
-            ),
-          ),
-        ],
-      ),
+      children: [
+        Text(
+          l10n.activityTitle,
+          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+        ),
+        const SizedBox(height: OjekSpacing.md),
+        ..._trips.map((trip) {
+          final isBike = trip.vehicle == RideVehicle.motorbike;
+          return Column(
+            children: [
+              OjekListTile(
+                leading: CircleAvatar(
+                  backgroundColor: colors.surfaceElevated,
+                  child: Icon(
+                    isBike ? Icons.two_wheeler_rounded : Icons.directions_car_rounded,
+                    size: 18,
+                    color: colors.inkPrimary,
+                  ),
+                ),
+                title: trip.destination,
+                subtitle: isBike ? l10n.motorbike : l10n.car,
+                trailing: Text(
+                  trip.fare,
+                  style: OjekTypography.telemetry.copyWith(color: colors.inkPrimary),
+                ),
+              ),
+              Divider(height: 1, color: colors.borderSubtle),
+            ],
+          );
+        }),
+      ],
     );
   }
 
@@ -254,6 +375,13 @@ class _HomePageState extends State<HomePage> {
           style: OjekTypography.display.copyWith(color: colors.inkPrimary),
         ),
         const SizedBox(height: OjekSpacing.lg),
+        OjekSwitch(
+          label: l10n.appearanceLabel,
+          value: widget.isDark,
+          onChanged: (_) => widget.onToggleTheme(),
+        ),
+        Divider(height: 1, color: colors.borderSubtle),
+        const SizedBox(height: OjekSpacing.md),
         Text(
           l10n.languageLabel,
           style: OjekTypography.title.copyWith(color: colors.inkPrimary),
@@ -279,12 +407,12 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _RideOptionTile extends StatelessWidget {
-  const _RideOptionTile({
+class _VehicleChoiceCard extends StatelessWidget {
+  const _VehicleChoiceCard({
     required this.icon,
     required this.title,
     required this.meta,
-    required this.fare,
+    required this.price,
     required this.selected,
     required this.onTap,
   });
@@ -292,7 +420,7 @@ class _RideOptionTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String meta;
-  final String fare;
+  final String price;
   final bool selected;
   final VoidCallback onTap;
 
@@ -311,44 +439,55 @@ class _RideOptionTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(OjekSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Icon(
-                    icon,
-                    size: 32,
-                    color: selected ? colors.inkPrimary : colors.inkSecondary,
-                  ),
-                  Text(
-                    fare,
-                    style: OjekTypography.telemetry.copyWith(
+        child: SizedBox(
+          height: 164,
+          child: Padding(
+            padding: const EdgeInsets.all(OjekSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 28,
                       color: selected ? colors.inkPrimary : colors.inkSecondary,
-                      fontSize: 18,
                     ),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    meta,
-                    style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
-                  ),
-                ],
-              ),
-            ],
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: colors.inkMuted,
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+                    ),
+                    const SizedBox(height: OjekSpacing.xs),
+                    Text(
+                      price,
+                      style: OjekTypography.telemetry.copyWith(
+                        color: selected ? colors.accentLive : colors.inkPrimary,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

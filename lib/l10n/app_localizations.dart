@@ -116,6 +116,18 @@ abstract class AppLocalizations {
   /// **'Search destination'**
   String get searchDestination;
 
+  /// No description provided for @selectDestinationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a destination first'**
+  String get selectDestinationHint;
+
+  /// No description provided for @fromFare.
+  ///
+  /// In en, this message translates to:
+  /// **'From {fare}'**
+  String fromFare(String fare);
+
   /// No description provided for @currentLocation.
   ///
   /// In en, this message translates to:
@@ -173,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @mockRequestSent.
   ///
   /// In en, this message translates to:
-  /// **'Mock {vehicle} request sent to {destination}.'**
+  /// **'{vehicle} requested to {destination}.'**
   String mockRequestSent(String vehicle, String destination);
 
   /// No description provided for @navHome.
@@ -194,6 +206,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get navAccount;
 
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTitle;
+
   /// No description provided for @activityEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -211,6 +229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account'**
   String get accountTitle;
+
+  /// No description provided for @appearanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Appearance'**
+  String get appearanceLabel;
 
   /// No description provided for @languageLabel.
   ///
