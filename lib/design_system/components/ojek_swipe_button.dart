@@ -86,6 +86,7 @@ class _OjekSwipeButtonState extends State<OjekSwipeButton>
         final labelOpacity = (1.0 - (_dragProgress * 1.6)).clamp(0.0, 1.0);
 
         return Container(
+          width: constraints.maxWidth,
           height: _trackHeight,
           decoration: BoxDecoration(
             color: colors.brandAccent,
