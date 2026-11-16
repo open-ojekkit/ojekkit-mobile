@@ -74,6 +74,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String swipeToBook(String fare) {
+    return 'Pesan · $fare';
+  }
+
+  @override
   String confirmVehicle(String vehicle) {
     return 'Confirm $vehicle';
   }

@@ -218,6 +218,12 @@ abstract class AppLocalizations {
   /// **'Pickup: {when}'**
   String scheduleMeta(String when);
 
+  /// No description provided for @swipeToBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Pesan · {fare}'**
+  String swipeToBook(String fare);
+
   /// No description provided for @confirmVehicle.
   ///
   /// In en, this message translates to:

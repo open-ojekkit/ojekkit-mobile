@@ -25,6 +25,12 @@
   "carMeta": "4 min · Up to 4 seats",
   "scheduleTitle": "Schedule",
   "scheduleMeta": "Pickup: {when}",
+  "swipeToBook": "Pesan · {fare}",
+  "@swipeToBook": {
+    "placeholders": {
+      "fare": { "type": "String" }
+    }
+  },
   "@scheduleMeta": {
     "placeholders": {
       "when": { "type": "String" }

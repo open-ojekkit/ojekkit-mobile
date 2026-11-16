@@ -67,81 +67,26 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void _onVehicleSelected(RideVehicle vehicle) {
-    setState(() => _vehicle = vehicle);
+  void _confirmCurrentRide() {
     final destination = _destinationName;
     if (destination == null || destination.isEmpty) return;
 
     final l10n = context.l10n;
-    final fare = formatIdr(estimateFareIdr(_distanceKm, vehicle));
-    final vehicleLabel = vehicle == RideVehicle.motorbike ? l10n.motorbike : l10n.car;
-    final eta = vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
+    final fare = formatIdr(estimateFareIdr(_distanceKm, _vehicle));
+    final vehicleLabel = _vehicle == RideVehicle.motorbike ? l10n.motorbike : l10n.car;
 
-    showOjekBottomSheet<void>(
-      context: context,
-      builder: (ctx) {
-        final colors = OjekColors.of(ctx);
-        final sheetL10n = ctx.l10n;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              sheetL10n.confirmVehicle(vehicleLabel),
-              style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-            ),
-            const SizedBox(height: OjekSpacing.sm),
-            OjekRouteHeader(
-              originTitle: sheetL10n.pickup,
-              originAddress: _pickupAddress ?? 'Jl. Boulevard Barat Raya',
-              destinationTitle: sheetL10n.destination,
-              destinationAddress: destination,
-            ),
-            const SizedBox(height: OjekSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                OjekSpecTile(
-                  icon: vehicle == RideVehicle.motorbike
-                      ? Icons.two_wheeler_rounded
-                      : Icons.directions_car_rounded,
-                  value: eta,
-                ),
-                OjekSpecTile(
-                  icon: Icons.route_rounded,
-                  value: '${_distanceKm.toStringAsFixed(1)} km',
-                ),
-                OjekSpecTile(
-                  icon: Icons.payments_outlined,
-                  value: fare,
-                ),
-              ],
-            ),
-            const SizedBox(height: OjekSpacing.md),
-            OjekButton(
-              label: sheetL10n.requestVehicle(vehicleLabel, fare),
-              expanded: true,
-              size: OjekButtonSize.lg,
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                setState(() {
-                  _trips.insert(
-                    0,
-                    TripRecord(vehicle: vehicle, destination: destination, fare: fare),
-                  );
-                  _navIndex = 1;
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    duration: const Duration(seconds: 2),
-                    content: Text(sheetL10n.mockRequestSent(vehicleLabel, destination)),
-                  ),
-                );
-              },
-            ),
-          ],
-        );
-      },
+    setState(() {
+      _trips.insert(
+        0,
+        TripRecord(vehicle: _vehicle, destination: destination, fare: fare),
+      );
+      _navIndex = 1;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 2),
+        content: Text(l10n.mockRequestSent(vehicleLabel, destination)),
+      ),
     );
   }
 
@@ -204,6 +149,7 @@ class _HomePageState extends State<HomePage> {
     final hasDestination = _destinationName != null && _destinationName!.isNotEmpty;
     final isRouteReady = hasPickup && hasDestination;
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
+    final activeFare = formatIdr(estimateFareIdr(_distanceKm, _vehicle));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -286,7 +232,7 @@ class _HomePageState extends State<HomePage> {
                 pickup: pickupLocation,
                 destination: _destinationCoords,
                 fleet: mockFleet,
-                bottomOverlayPadding: isRouteReady ? 264 : 116,
+                bottomOverlayPadding: isRouteReady ? 336 : 116,
               ),
               Positioned(
                 left: 0,
@@ -346,7 +292,19 @@ class _HomePageState extends State<HomePage> {
                                     RideSelectionPanel(
                                       distanceKm: _distanceKm,
                                       selectedVehicle: _vehicle,
-                                      onSelectVehicle: _onVehicleSelected,
+                                      onSelectVehicle: (v) => setState(() => _vehicle = v),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        OjekSpacing.md,
+                                        OjekSpacing.xs,
+                                        OjekSpacing.md,
+                                        OjekSpacing.md,
+                                      ),
+                                      child: OjekSwipeButton(
+                                        label: l10n.swipeToBook(activeFare),
+                                        onConfirmed: _confirmCurrentRide,
+                                      ),
                                     ),
                                   ],
                                 )
