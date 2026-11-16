@@ -141,32 +141,9 @@ class _OjekMapViewState extends State<OjekMapView> {
             ),
           ],
         ),
-        AnimatedPositioned(
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutExpo,
-          left: OjekSpacing.sm,
-          bottom: OjekSpacing.sm + widget.bottomOverlayPadding,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: colors.surface.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(OjekRadius.sm),
-              border: Border.all(color: colors.borderSubtle),
-            ),
-            child: Text(
-              '© OpenStreetMap',
-              style: OjekTypography.caption.copyWith(
-                color: colors.inkSecondary,
-                fontSize: 10,
-              ),
-            ),
-          ),
-        ),
-        AnimatedPositioned(
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutExpo,
+        Positioned(
+          top: OjekSpacing.md,
           right: OjekSpacing.md,
-          bottom: OjekSpacing.md + widget.bottomOverlayPadding,
           child: OjekIconButton(
             icon: Icons.my_location_rounded,
             inverted: true,
