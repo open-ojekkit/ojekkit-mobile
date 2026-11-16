@@ -16,7 +16,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get whereToToday => 'Mau ke mana hari ini?';
 
   @override
-  String get searchDestination => 'Cari tujuan';
+  String get searchDestination => 'Mau ke mana?';
+
+  @override
+  String get whenNow => 'Sekarang';
+
+  @override
+  String get whenLater => 'Nanti';
+
+  @override
+  String get heroHeadline => 'Jalan Cepat,';
+
+  @override
+  String get heroSubline => 'Terbuka.';
+
+  @override
+  String get chooseRideTitle => 'Pilih kendaraan';
 
   @override
   String get selectDestinationHint => 'Pilih tujuan terlebih dahulu';
@@ -46,6 +61,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get carMeta => '4 mnt · Maks. 4 kursi';
+
+  @override
+  String get scheduleTitle => 'Jadwal';
+
+  @override
+  String scheduleMeta(String when) {
+    return 'Jemput: $when';
+  }
 
   @override
   String confirmVehicle(String vehicle) {

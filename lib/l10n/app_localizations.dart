@@ -113,8 +113,38 @@ abstract class AppLocalizations {
   /// No description provided for @searchDestination.
   ///
   /// In en, this message translates to:
-  /// **'Search destination'**
+  /// **'Where to?'**
   String get searchDestination;
+
+  /// No description provided for @whenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get whenNow;
+
+  /// No description provided for @whenLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get whenLater;
+
+  /// No description provided for @heroHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride Fast,'**
+  String get heroHeadline;
+
+  /// No description provided for @heroSubline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Open.'**
+  String get heroSubline;
+
+  /// No description provided for @chooseRideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your ride'**
+  String get chooseRideTitle;
 
   /// No description provided for @selectDestinationHint.
   ///
@@ -169,6 +199,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'4 min · Up to 4 seats'**
   String get carMeta;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup: {when}'**
+  String scheduleMeta(String when);
 
   /// No description provided for @confirmVehicle.
   ///

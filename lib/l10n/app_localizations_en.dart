@@ -16,7 +16,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereToToday => 'Where to today?';
 
   @override
-  String get searchDestination => 'Search destination';
+  String get searchDestination => 'Where to?';
+
+  @override
+  String get whenNow => 'Now';
+
+  @override
+  String get whenLater => 'Later';
+
+  @override
+  String get heroHeadline => 'Ride Fast,';
+
+  @override
+  String get heroSubline => 'Go Open.';
+
+  @override
+  String get chooseRideTitle => 'Choose your ride';
 
   @override
   String get selectDestinationHint => 'Pick a destination first';
@@ -46,6 +61,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get carMeta => '4 min · Up to 4 seats';
+
+  @override
+  String get scheduleTitle => 'Schedule';
+
+  @override
+  String scheduleMeta(String when) {
+    return 'Pickup: $when';
+  }
 
   @override
   String confirmVehicle(String vehicle) {

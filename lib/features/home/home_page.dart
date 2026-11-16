@@ -47,17 +47,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
-  final _searchFocus = FocusNode();
   RideVehicle _vehicle = RideVehicle.motorbike;
   String? _destination;
   double _distanceKm = 3.4;
+  bool _scheduleLater = false;
   int _navIndex = 0;
   final List<_TripRecord> _trips = [];
 
   @override
   void dispose() {
     _searchController.dispose();
-    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -91,7 +90,10 @@ class _HomePageState extends State<HomePage> {
     final destination = _destination;
     if (destination == null || destination.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.selectDestinationHint)),
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(context.l10n.selectDestinationHint),
+        ),
       );
       return;
     }
@@ -194,33 +196,22 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: const Alignment(0, -0.35),
-            colors: [colors.headerGlow, colors.bgCanvas],
+      backgroundColor: colors.bgCanvas,
+      body: Column(
+        children: [
+          Expanded(
+            child: switch (_navIndex) {
+              0 => _buildHomeTab(colors),
+              1 => _buildActivityTab(colors),
+              _ => _buildAccountTab(colors),
+            },
           ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Expanded(
-                child: switch (_navIndex) {
-                  0 => _buildHomeTab(colors),
-                  1 => _buildActivityTab(colors),
-                  _ => _buildAccountTab(colors),
-                },
-              ),
-              OjekBottomNav(
-                items: navItems,
-                selectedIndex: _navIndex,
-                onChanged: (index) => setState(() => _navIndex = index),
-              ),
-            ],
+          OjekBottomNav(
+            items: navItems,
+            selectedIndex: _navIndex,
+            onChanged: (index) => setState(() => _navIndex = index),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -234,76 +225,146 @@ class _HomePageState extends State<HomePage> {
     final carPrice = hasDestination
         ? _formatIdr(_estimateFareIdr(_distanceKm, RideVehicle.car))
         : l10n.fromFare('Rp12.000');
+    final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        OjekSpacing.md,
-        OjekSpacing.lg,
-        OjekSpacing.md,
-        OjekSpacing.lg,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.whereToToday,
-          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-        ),
-        const SizedBox(height: OjekSpacing.md),
-        OjekSearchField(
-          controller: _searchController,
-          hint: l10n.searchDestination,
-          onChanged: (value) => setState(() {
-            final trimmed = value.trim();
-            _destination = trimmed.isEmpty ? null : trimmed;
-            _distanceKm = 4.2;
-          }),
-          onClear: _destination == null
-              ? null
-              : () {
-                  _searchController.clear();
-                  setState(() => _destination = null);
-                },
-        ),
-        const SizedBox(height: OjekSpacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: _quickPlaces.map((place) {
-              return Padding(
-                padding: const EdgeInsets.only(right: OjekSpacing.xs),
-                child: OjekChip(
-                  label: place.name,
-                  selected: _destination == place.name,
-                  onTap: () => _selectDestination(place.name, place.distanceKm),
-                ),
-              );
-            }).toList(),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [colors.headerGlow, colors.surface],
+            ),
+            border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OjekSpacing.md,
+                OjekSpacing.md,
+                OjekSpacing.md,
+                OjekSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.whereToToday,
+                    style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+                  ),
+                  const SizedBox(height: OjekSpacing.sm),
+                  _CombinedSearchBar(
+                    controller: _searchController,
+                    hint: l10n.searchDestination,
+                    whenLabel: whenLabel,
+                    onChanged: (value) => setState(() {
+                      final trimmed = value.trim();
+                      _destination = trimmed.isEmpty ? null : trimmed;
+                      _distanceKm = 4.2;
+                    }),
+                    onWhenTap: () => setState(() => _scheduleLater = !_scheduleLater),
+                  ),
+                  const SizedBox(height: OjekSpacing.sm),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _quickPlaces.map((place) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: OjekSpacing.xs),
+                          child: OjekChip(
+                            label: place.name,
+                            selected: _destination == place.name,
+                            onTap: () => _selectDestination(place.name, place.distanceKm),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: OjekSpacing.md),
+                  RichText(
+                    text: TextSpan(
+                      style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+                      children: [
+                        TextSpan(text: '${l10n.heroHeadline} '),
+                        TextSpan(
+                          text: l10n.heroSubline,
+                          style: TextStyle(color: colors.accentLive),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: OjekSpacing.lg),
-        Row(
-          children: [
-            Expanded(
-              child: _VehicleChoiceCard(
-                icon: Icons.two_wheeler_rounded,
-                title: l10n.motorbike,
-                meta: l10n.motorbikeMeta,
-                price: motorbikePrice,
-                selected: _vehicle == RideVehicle.motorbike && hasDestination,
-                onTap: () => _onVehicleTap(RideVehicle.motorbike),
-              ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OjekSpacing.md,
+              OjekSpacing.md,
+              OjekSpacing.md,
+              OjekSpacing.md,
             ),
-            const SizedBox(width: OjekSpacing.sm),
-            Expanded(
-              child: _VehicleChoiceCard(
-                icon: Icons.directions_car_rounded,
-                title: l10n.car,
-                meta: l10n.carMeta,
-                price: carPrice,
-                selected: _vehicle == RideVehicle.car && hasDestination,
-                onTap: () => _onVehicleTap(RideVehicle.car),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.chooseRideTitle,
+                  style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+                ),
+                const SizedBox(height: OjekSpacing.sm),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _BentoTile(
+                          icon: Icons.two_wheeler_rounded,
+                          title: l10n.motorbike,
+                          subtitle: l10n.motorbikeMeta,
+                          price: motorbikePrice,
+                          selected: _vehicle == RideVehicle.motorbike && hasDestination,
+                          tall: true,
+                          onTap: () => _onVehicleTap(RideVehicle.motorbike),
+                        ),
+                      ),
+                      const SizedBox(width: OjekSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _BentoTile(
+                                icon: Icons.directions_car_rounded,
+                                title: l10n.car,
+                                subtitle: l10n.carMeta,
+                                price: carPrice,
+                                selected: _vehicle == RideVehicle.car && hasDestination,
+                                onTap: () => _onVehicleTap(RideVehicle.car),
+                              ),
+                            ),
+                            const SizedBox(height: OjekSpacing.sm),
+                            Expanded(
+                              child: _BentoTile(
+                                icon: Icons.schedule_rounded,
+                                title: l10n.scheduleTitle,
+                                subtitle: l10n.scheduleMeta(whenLabel),
+                                selected: _scheduleLater,
+                                onTap: () => setState(() => _scheduleLater = !_scheduleLater),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -311,52 +372,53 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildActivityTab(OjekColors colors) {
     final l10n = context.l10n;
-    if (_trips.isEmpty) {
-      return OjekEmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: l10n.activityEmptyTitle,
-        description: l10n.activityEmptyDesc,
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        OjekSpacing.md,
-        OjekSpacing.lg,
-        OjekSpacing.md,
-        OjekSpacing.md,
-      ),
-      children: [
-        Text(
-          l10n.activityTitle,
-          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-        ),
-        const SizedBox(height: OjekSpacing.md),
-        ..._trips.map((trip) {
-          final isBike = trip.vehicle == RideVehicle.motorbike;
-          return Column(
-            children: [
-              OjekListTile(
-                leading: CircleAvatar(
-                  backgroundColor: colors.surfaceElevated,
-                  child: Icon(
-                    isBike ? Icons.two_wheeler_rounded : Icons.directions_car_rounded,
-                    size: 18,
-                    color: colors.inkPrimary,
-                  ),
-                ),
-                title: trip.destination,
-                subtitle: isBike ? l10n.motorbike : l10n.car,
-                trailing: Text(
-                  trip.fare,
-                  style: OjekTypography.telemetry.copyWith(color: colors.inkPrimary),
-                ),
+    return SafeArea(
+      bottom: false,
+      child: _trips.isEmpty
+          ? OjekEmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: l10n.activityEmptyTitle,
+              description: l10n.activityEmptyDesc,
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(
+                OjekSpacing.md,
+                OjekSpacing.lg,
+                OjekSpacing.md,
+                OjekSpacing.md,
               ),
-              Divider(height: 1, color: colors.borderSubtle),
-            ],
-          );
-        }),
-      ],
+              children: [
+                Text(
+                  l10n.activityTitle,
+                  style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+                ),
+                const SizedBox(height: OjekSpacing.md),
+                ..._trips.map((trip) {
+                  final isBike = trip.vehicle == RideVehicle.motorbike;
+                  return Column(
+                    children: [
+                      OjekListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: colors.surfaceElevated,
+                          child: Icon(
+                            isBike ? Icons.two_wheeler_rounded : Icons.directions_car_rounded,
+                            size: 18,
+                            color: colors.inkPrimary,
+                          ),
+                        ),
+                        title: trip.destination,
+                        subtitle: isBike ? l10n.motorbike : l10n.car,
+                        trailing: Text(
+                          trip.fare,
+                          style: OjekTypography.telemetry.copyWith(color: colors.inkPrimary),
+                        ),
+                      ),
+                      Divider(height: 1, color: colors.borderSubtle),
+                    ],
+                  );
+                }),
+              ],
+            ),
     );
   }
 
@@ -364,66 +426,145 @@ class _HomePageState extends State<HomePage> {
     final l10n = context.l10n;
     final currentCode = widget.localeController.value.languageCode;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        OjekSpacing.md,
-        OjekSpacing.lg,
-        OjekSpacing.md,
-        OjekSpacing.md,
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          OjekSpacing.md,
+          OjekSpacing.lg,
+          OjekSpacing.md,
+          OjekSpacing.md,
+        ),
+        children: [
+          Text(
+            l10n.accountTitle,
+            style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+          ),
+          const SizedBox(height: OjekSpacing.lg),
+          OjekSwitch(
+            label: l10n.appearanceLabel,
+            value: widget.isDark,
+            onChanged: (_) => widget.onToggleTheme(),
+          ),
+          Divider(height: 1, color: colors.borderSubtle),
+          const SizedBox(height: OjekSpacing.md),
+          Text(
+            l10n.languageLabel,
+            style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+          ),
+          const SizedBox(height: OjekSpacing.sm),
+          Wrap(
+            spacing: OjekSpacing.xs,
+            children: [
+              OjekChip(
+                label: l10n.languageEnglish,
+                selected: currentCode == 'en',
+                onTap: () => widget.localeController.setLocale(const Locale('en')),
+              ),
+              OjekChip(
+                label: l10n.languageIndonesian,
+                selected: currentCode == 'id',
+                onTap: () => widget.localeController.setLocale(const Locale('id')),
+              ),
+            ],
+          ),
+        ],
       ),
-      children: [
-        Text(
-          l10n.accountTitle,
-          style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-        ),
-        const SizedBox(height: OjekSpacing.lg),
-        OjekSwitch(
-          label: l10n.appearanceLabel,
-          value: widget.isDark,
-          onChanged: (_) => widget.onToggleTheme(),
-        ),
-        Divider(height: 1, color: colors.borderSubtle),
-        const SizedBox(height: OjekSpacing.md),
-        Text(
-          l10n.languageLabel,
-          style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-        ),
-        const SizedBox(height: OjekSpacing.sm),
-        Wrap(
-          spacing: OjekSpacing.xs,
-          children: [
-            OjekChip(
-              label: l10n.languageEnglish,
-              selected: currentCode == 'en',
-              onTap: () => widget.localeController.setLocale(const Locale('en')),
-            ),
-            OjekChip(
-              label: l10n.languageIndonesian,
-              selected: currentCode == 'id',
-              onTap: () => widget.localeController.setLocale(const Locale('id')),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }
 
-class _VehicleChoiceCard extends StatelessWidget {
-  const _VehicleChoiceCard({
+class _CombinedSearchBar extends StatelessWidget {
+  const _CombinedSearchBar({
+    required this.controller,
+    required this.hint,
+    required this.whenLabel,
+    required this.onChanged,
+    required this.onWhenTap,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String whenLabel;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onWhenTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = OjekColors.of(context);
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(OjekRadius.md),
+        border: Border.all(color: colors.borderSubtle),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: OjekSpacing.sm),
+          Icon(Icons.location_on_outlined, size: 20, color: colors.primaryAction),
+          const SizedBox(width: OjekSpacing.xs),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              style: OjekTypography.body.copyWith(color: colors.inkPrimary),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: OjekTypography.body.copyWith(color: colors.inkMuted),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          Container(width: 1, height: 24, color: colors.borderSubtle),
+          InkWell(
+            onTap: onWhenTap,
+            borderRadius: BorderRadius.horizontal(
+              right: Radius.circular(OjekRadius.md),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: OjekSpacing.sm, vertical: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: colors.primaryAction),
+                  const SizedBox(width: 6),
+                  Text(
+                    whenLabel,
+                    style: OjekTypography.caption.copyWith(
+                      color: colors.inkPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BentoTile extends StatelessWidget {
+  const _BentoTile({
     required this.icon,
     required this.title,
-    required this.meta,
-    required this.price,
+    required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.price,
+    this.tall = false,
   });
 
   final IconData icon;
   final String title;
-  final String meta;
-  final String price;
+  final String subtitle;
+  final String? price;
   final bool selected;
+  final bool tall;
   final VoidCallback onTap;
 
   @override
@@ -441,55 +582,65 @@ class _VehicleChoiceCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 164,
-          child: Padding(
-            padding: const EdgeInsets.all(OjekSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Icon(
+        child: Padding(
+          padding: const EdgeInsets.all(OjekSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: (tall ? OjekTypography.title : OjekTypography.subtitle).copyWith(
+                      color: colors.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (price != null)
+                    Flexible(
+                      child: Text(
+                        price!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: OjekTypography.telemetry.copyWith(
+                          color: selected ? colors.accentLive : colors.inkPrimary,
+                          fontSize: tall ? 16 : 14,
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(OjekRadius.sm),
+                      border: Border.all(color: colors.borderSubtle),
+                    ),
+                    child: Icon(
                       icon,
-                      size: 28,
+                      size: 18,
                       color: selected ? colors.inkPrimary : colors.inkSecondary,
                     ),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 18,
-                      color: colors.inkMuted,
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
-                    ),
-                    const SizedBox(height: OjekSpacing.xs),
-                    Text(
-                      price,
-                      style: OjekTypography.telemetry.copyWith(
-                        color: selected ? colors.accentLive : colors.inkPrimary,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
