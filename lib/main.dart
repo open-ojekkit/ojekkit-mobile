@@ -20,7 +20,7 @@ class OjekKitApp extends StatefulWidget {
 
 class _OjekKitAppState extends State<OjekKitApp> {
   final _localeController = OjekLocaleController();
-  bool _isDark = true;
+  bool _isDark = false;
 
   @override
   void dispose() {
