@@ -48,6 +48,8 @@ class PhotonGeocodingService implements GeocodingService {
     final params = <String, String>{
       'q': query,
       'limit': '6',
+      // Restrict Photon results to Indonesia's bounding box.
+      'bbox': '95.0,-11.0,141.0,6.1',
       if (bias != null) ...{
         'lat': bias.latitude.toStringAsFixed(5),
         'lon': bias.longitude.toStringAsFixed(5),
@@ -67,6 +69,7 @@ class PhotonGeocodingService implements GeocodingService {
     final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
       'q': query,
       'format': 'jsonv2',
+      'countrycodes': 'id',
       'limit': '6',
     });
     final response = await _client.get(uri, headers: _headers).timeout(const Duration(seconds: 6));
