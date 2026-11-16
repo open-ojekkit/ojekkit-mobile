@@ -1,0 +1,84 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appTitle => 'OjekKit';
+
+  @override
+  String get whereToToday => 'Mau ke mana hari ini?';
+
+  @override
+  String get searchDestination => 'Cari tujuan';
+
+  @override
+  String get currentLocation => 'Lokasi Saat Ini';
+
+  @override
+  String get destination => 'Tujuan';
+
+  @override
+  String get pickup => 'Jemput';
+
+  @override
+  String get motorbike => 'Motor';
+
+  @override
+  String get motorbikeMeta => '2 mnt · 1 penumpang';
+
+  @override
+  String get car => 'Mobil';
+
+  @override
+  String get carMeta => '4 mnt · Maks. 4 kursi';
+
+  @override
+  String confirmVehicle(String vehicle) {
+    return 'Konfirmasi $vehicle';
+  }
+
+  @override
+  String requestVehicle(String vehicle, String fare) {
+    return 'Pesan $vehicle · $fare';
+  }
+
+  @override
+  String mockRequestSent(String vehicle, String destination) {
+    return 'Permintaan $vehicle ke $destination terkirim (simulasi).';
+  }
+
+  @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navActivity => 'Aktivitas';
+
+  @override
+  String get navAccount => 'Akun';
+
+  @override
+  String get activityEmptyTitle => 'Belum ada perjalanan';
+
+  @override
+  String get activityEmptyDesc =>
+      'Riwayat perjalanan motor dan mobil Anda akan tampil di sini.';
+
+  @override
+  String get accountTitle => 'Akun';
+
+  @override
+  String get languageLabel => 'Bahasa';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+}

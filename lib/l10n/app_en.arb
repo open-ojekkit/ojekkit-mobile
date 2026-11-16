@@ -1,0 +1,42 @@
+{
+  "@@locale": "en",
+  "appTitle": "OjekKit",
+  "whereToToday": "Where to today?",
+  "searchDestination": "Search destination",
+  "currentLocation": "Current Location",
+  "destination": "Destination",
+  "pickup": "Pickup",
+  "motorbike": "Motorbike",
+  "motorbikeMeta": "2 min · 1 passenger",
+  "car": "Car",
+  "carMeta": "4 min · Up to 4 seats",
+  "confirmVehicle": "Confirm {vehicle}",
+  "@confirmVehicle": {
+    "placeholders": {
+      "vehicle": { "type": "String" }
+    }
+  },
+  "requestVehicle": "Request {vehicle} · {fare}",
+  "@requestVehicle": {
+    "placeholders": {
+      "vehicle": { "type": "String" },
+      "fare": { "type": "String" }
+    }
+  },
+  "mockRequestSent": "Mock {vehicle} request sent to {destination}.",
+  "@mockRequestSent": {
+    "placeholders": {
+      "vehicle": { "type": "String" },
+      "destination": { "type": "String" }
+    }
+  },
+  "navHome": "Home",
+  "navActivity": "Activity",
+  "navAccount": "Account",
+  "activityEmptyTitle": "No recent trips",
+  "activityEmptyDesc": "Your completed motorbike and car rides will appear here.",
+  "accountTitle": "Account",
+  "languageLabel": "Language",
+  "languageEnglish": "English",
+  "languageIndonesian": "Bahasa Indonesia"
+}
