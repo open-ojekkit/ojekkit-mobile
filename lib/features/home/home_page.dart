@@ -174,11 +174,19 @@ class _HomePageState extends State<HomePage> {
       body: Column(
         children: [
           Expanded(
-            child: switch (_navIndex) {
-              0 => _buildHomeTab(colors),
-              1 => _buildActivityTab(colors),
-              _ => _buildAccountTab(colors),
-            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: KeyedSubtree(
+                key: ValueKey<int>(_navIndex),
+                child: switch (_navIndex) {
+                  0 => _buildHomeTab(colors),
+                  1 => _buildActivityTab(colors),
+                  _ => _buildAccountTab(colors),
+                },
+              ),
+            ),
           ),
           OjekBottomNav(
             items: navItems,
@@ -293,8 +301,8 @@ class _HomePageState extends State<HomePage> {
                     border: Border(top: BorderSide(color: colors.borderSubtle)),
                   ),
                   child: AnimatedSize(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutExpo,
                     alignment: Alignment.bottomCenter,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -315,14 +323,35 @@ class _HomePageState extends State<HomePage> {
                           pickupAddress: _pickupAddress,
                           destinationAddress: _destinationName,
                         ),
-                        if (isRouteReady) ...[
-                          Divider(height: 1, color: colors.borderSubtle),
-                          RideSelectionPanel(
-                            distanceKm: _distanceKm,
-                            selectedVehicle: _vehicle,
-                            onSelectVehicle: _onVehicleSelected,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 260),
+                          switchInCurve: Curves.easeOutExpo,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) => FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.08),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
+                            ),
                           ),
-                        ],
+                          child: isRouteReady
+                              ? Column(
+                                  key: const ValueKey('ride_options'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Divider(height: 1, color: colors.borderSubtle),
+                                    RideSelectionPanel(
+                                      distanceKm: _distanceKm,
+                                      selectedVehicle: _vehicle,
+                                      onSelectVehicle: _onVehicleSelected,
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(key: ValueKey('ride_empty')),
+                        ),
                       ],
                     ),
                   ),
