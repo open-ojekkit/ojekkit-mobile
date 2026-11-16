@@ -210,13 +210,6 @@ class _HomePageState extends State<HomePage> {
                     });
                   },
           ),
-          const SizedBox(height: OjekSpacing.lg),
-          OjekRouteHeader(
-            originTitle: l10n.currentLocation,
-            originAddress: 'Jl. Boulevard Barat Raya',
-            destinationTitle: l10n.destination,
-            destinationAddress: _destination,
-          ),
           const SizedBox(height: OjekSpacing.md),
           Expanded(
             child: _RideOptionTile(
