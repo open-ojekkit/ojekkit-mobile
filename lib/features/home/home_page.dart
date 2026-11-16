@@ -5,9 +5,9 @@ enum RideVehicle { motorbike, car }
 
 const _navItems = <OjekNavItem>[
   OjekNavItem(
-    icon: Icons.two_wheeler_outlined,
-    activeIcon: Icons.two_wheeler_rounded,
-    label: 'Ride',
+    icon: Icons.home_outlined,
+    activeIcon: Icons.home_rounded,
+    label: 'Home',
   ),
   OjekNavItem(
     icon: Icons.receipt_long_outlined,
@@ -58,11 +58,12 @@ class _HomePageState extends State<HomePage> {
     return 'Rp$buffer';
   }
 
-  void _openConfirmSheet() {
+  void _selectAndConfirm(RideVehicle vehicle) {
+    setState(() => _vehicle = vehicle);
     const distanceKm = 3.4;
-    final fare = _formatIdr(_estimateFareIdr(distanceKm, _vehicle));
-    final vehicleLabel = _vehicle == RideVehicle.motorbike ? 'Motorbike' : 'Car';
-    final eta = _vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
+    final fare = _formatIdr(_estimateFareIdr(distanceKm, vehicle));
+    final vehicleLabel = vehicle == RideVehicle.motorbike ? 'Motorbike' : 'Car';
+    final eta = vehicle == RideVehicle.motorbike ? '2 min' : '4 min';
 
     showOjekBottomSheet<void>(
       context: context,
@@ -88,7 +89,7 @@ class _HomePageState extends State<HomePage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 OjekSpecTile(
-                  icon: _vehicle == RideVehicle.motorbike
+                  icon: vehicle == RideVehicle.motorbike
                       ? Icons.two_wheeler_rounded
                       : Icons.directions_car_rounded,
                   value: eta,
@@ -130,6 +131,7 @@ class _HomePageState extends State<HomePage> {
     final carFare = _formatIdr(_estimateFareIdr(3.4, RideVehicle.car));
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -143,78 +145,71 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               Expanded(
-                child: ListView(
+                child: Padding(
                   padding: const EdgeInsets.fromLTRB(
                     OjekSpacing.md,
                     OjekSpacing.lg,
                     OjekSpacing.md,
                     OjekSpacing.md,
                   ),
-                  children: [
-                    Text(
-                      'Where to today?',
-                      style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-                    ),
-                    const SizedBox(height: OjekSpacing.md),
-                    OjekSearchField(
-                      controller: _searchController,
-                      hint: 'Search destination',
-                      onChanged: (value) => setState(() {
-                        _query = value;
-                        if (value.trim().isNotEmpty) {
-                          _destination = value.trim();
-                        }
-                      }),
-                      onClear: _query.isEmpty
-                          ? null
-                          : () {
-                              _searchController.clear();
-                              setState(() {
-                                _query = '';
-                                _destination = 'Mall Kelapa Gading';
-                              });
-                            },
-                    ),
-                    const SizedBox(height: OjekSpacing.lg),
-                    OjekRouteHeader(
-                      originTitle: 'Current Location',
-                      originAddress: 'Jl. Boulevard Barat Raya',
-                      destinationTitle: 'Destination',
-                      destinationAddress: _destination,
-                    ),
-                    const SizedBox(height: OjekSpacing.lg),
-                    _RideOptionRow(
-                      icon: Icons.two_wheeler_rounded,
-                      title: 'Motorbike',
-                      meta: '2 min · 1 passenger',
-                      fare: motorbikeFare,
-                      selected: _vehicle == RideVehicle.motorbike,
-                      onTap: () => setState(() => _vehicle = RideVehicle.motorbike),
-                    ),
-                    const SizedBox(height: OjekSpacing.xs),
-                    _RideOptionRow(
-                      icon: Icons.directions_car_rounded,
-                      title: 'Car',
-                      meta: '4 min · Up to 4 seats',
-                      fare: carFare,
-                      selected: _vehicle == RideVehicle.car,
-                      onTap: () => setState(() => _vehicle = RideVehicle.car),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  OjekSpacing.md,
-                  OjekSpacing.sm,
-                  OjekSpacing.md,
-                  OjekSpacing.md,
-                ),
-                child: OjekButton(
-                  label: 'Continue',
-                  expanded: true,
-                  size: OjekButtonSize.lg,
-                  onPressed: _openConfirmSheet,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Where to today?',
+                        style: OjekTypography.display.copyWith(color: colors.inkPrimary),
+                      ),
+                      const SizedBox(height: OjekSpacing.md),
+                      OjekSearchField(
+                        controller: _searchController,
+                        hint: 'Search destination',
+                        onChanged: (value) => setState(() {
+                          _query = value;
+                          if (value.trim().isNotEmpty) {
+                            _destination = value.trim();
+                          }
+                        }),
+                        onClear: _query.isEmpty
+                            ? null
+                            : () {
+                                _searchController.clear();
+                                setState(() {
+                                  _query = '';
+                                  _destination = 'Mall Kelapa Gading';
+                                });
+                              },
+                      ),
+                      const SizedBox(height: OjekSpacing.lg),
+                      OjekRouteHeader(
+                        originTitle: 'Current Location',
+                        originAddress: 'Jl. Boulevard Barat Raya',
+                        destinationTitle: 'Destination',
+                        destinationAddress: _destination,
+                      ),
+                      const SizedBox(height: OjekSpacing.md),
+                      Expanded(
+                        child: _RideOptionTile(
+                          icon: Icons.two_wheeler_rounded,
+                          title: 'Motorbike',
+                          meta: '2 min · 1 passenger',
+                          fare: motorbikeFare,
+                          selected: _vehicle == RideVehicle.motorbike,
+                          onTap: () => _selectAndConfirm(RideVehicle.motorbike),
+                        ),
+                      ),
+                      const SizedBox(height: OjekSpacing.sm),
+                      Expanded(
+                        child: _RideOptionTile(
+                          icon: Icons.directions_car_rounded,
+                          title: 'Car',
+                          meta: '4 min · Up to 4 seats',
+                          fare: carFare,
+                          selected: _vehicle == RideVehicle.car,
+                          onTap: () => _selectAndConfirm(RideVehicle.car),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               OjekBottomNav(
@@ -230,8 +225,8 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _RideOptionRow extends StatelessWidget {
-  const _RideOptionRow({
+class _RideOptionTile extends StatelessWidget {
+  const _RideOptionTile({
     required this.icon,
     required this.title,
     required this.meta,
@@ -251,9 +246,9 @@ class _RideOptionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     return Material(
-      color: selected ? colors.surfaceElevated : Colors.transparent,
+      color: selected ? colors.surfaceElevated : colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OjekRadius.md),
+        borderRadius: BorderRadius.circular(OjekRadius.lg),
         side: BorderSide(
           color: selected ? colors.primaryAction : colors.borderSubtle,
           width: selected ? 1.5 : 1,
@@ -263,40 +258,41 @@ class _RideOptionRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: OjekSpacing.md,
-            vertical: 14,
-          ),
-          child: Row(
+          padding: const EdgeInsets.all(OjekSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(
-                icon,
-                size: 26,
-                color: selected ? colors.inkPrimary : colors.inkSecondary,
-              ),
-              const SizedBox(width: OjekSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: OjekTypography.subtitle.copyWith(color: colors.inkPrimary),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(
+                    icon,
+                    size: 32,
+                    color: selected ? colors.inkPrimary : colors.inkSecondary,
+                  ),
+                  Text(
+                    fare,
+                    style: OjekTypography.telemetry.copyWith(
+                      color: selected ? colors.inkPrimary : colors.inkSecondary,
+                      fontSize: 18,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Text(
-                fare,
-                style: OjekTypography.telemetry.copyWith(
-                  color: selected ? colors.inkPrimary : colors.inkSecondary,
-                  fontSize: 15,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    meta,
+                    style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
+                  ),
+                ],
               ),
             ],
           ),
