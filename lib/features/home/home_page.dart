@@ -24,6 +24,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final _pickupController = TextEditingController();
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   RideVehicle _vehicle = RideVehicle.motorbike;
@@ -37,9 +38,16 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _pickupController.dispose();
     _searchController.dispose();
     _searchFocus.dispose();
     super.dispose();
+  }
+
+  void _useCurrentGpsPickup() {
+    const gpsAddress = 'Jl. Boulevard Barat Raya';
+    _pickupController.text = gpsAddress;
+    setState(() => _pickupAddress = gpsAddress);
   }
 
   void _selectQuickPlace(QuickPlace place) {
@@ -216,20 +224,28 @@ class _HomePageState extends State<HomePage> {
                     style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
                   ),
                   const SizedBox(height: OjekSpacing.xs),
-                  _CombinedSearchBar(
-                    controller: _searchController,
-                    focusNode: _searchFocus,
-                    hint: l10n.searchDestination,
+                  _CombinedRouteInput(
+                    pickupController: _pickupController,
+                    destinationController: _searchController,
+                    destinationFocus: _searchFocus,
+                    pickupHint: l10n.setPickupHint,
+                    destinationHint: l10n.searchDestination,
                     whenLabel: whenLabel,
-                    hasText: hasDestination,
-                    onChanged: (value) => setState(() {
+                    hasDestinationText: hasDestination,
+                    hasPickupText: _pickupAddress != null && _pickupAddress!.isNotEmpty,
+                    onPickupChanged: (value) => setState(() {
+                      final trimmed = value.trim();
+                      _pickupAddress = trimmed.isEmpty ? null : trimmed;
+                    }),
+                    onUseCurrentGps: _useCurrentGpsPickup,
+                    onDestinationChanged: (value) => setState(() {
                       final trimmed = value.trim();
                       _destinationName = trimmed.isEmpty ? null : trimmed;
                       _destinationCoords =
                           trimmed.isEmpty ? null : const LatLng(-6.1650, 106.8900);
                       _distanceKm = 4.2;
                     }),
-                    onClear: _clearDestination,
+                    onClearDestination: _clearDestination,
                     onWhenTap: () => setState(() => _scheduleLater = !_scheduleLater),
                   ),
                   const SizedBox(height: OjekSpacing.sm),
@@ -273,13 +289,10 @@ class _HomePageState extends State<HomePage> {
                         onSelectVehicle: _onVehicleSelected,
                       )
                     : RoutePromptPanel(
+                        pickupLabel: l10n.pickup,
+                        destinationLabel: l10n.destination,
+                        emptyText: '—',
                         pickupAddress: _pickupAddress,
-                        pickupHint: l10n.setPickupHint,
-                        destinationHint: l10n.searchDestination,
-                        onUseCurrentLocation: () => setState(
-                          () => _pickupAddress = 'Jl. Boulevard Barat Raya',
-                        ),
-                        onTapDestination: () => _searchFocus.requestFocus(),
                       ),
               ),
             ],
@@ -393,84 +406,135 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _CombinedSearchBar extends StatelessWidget {
-  const _CombinedSearchBar({
-    required this.controller,
-    required this.focusNode,
-    required this.hint,
+class _CombinedRouteInput extends StatelessWidget {
+  const _CombinedRouteInput({
+    required this.pickupController,
+    required this.destinationController,
+    required this.destinationFocus,
+    required this.pickupHint,
+    required this.destinationHint,
     required this.whenLabel,
-    required this.hasText,
-    required this.onChanged,
-    required this.onClear,
+    required this.hasDestinationText,
+    required this.hasPickupText,
+    required this.onPickupChanged,
+    required this.onUseCurrentGps,
+    required this.onDestinationChanged,
+    required this.onClearDestination,
     required this.onWhenTap,
   });
 
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String hint;
+  final TextEditingController pickupController;
+  final TextEditingController destinationController;
+  final FocusNode destinationFocus;
+  final String pickupHint;
+  final String destinationHint;
   final String whenLabel;
-  final bool hasText;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
+  final bool hasDestinationText;
+  final bool hasPickupText;
+  final ValueChanged<String> onPickupChanged;
+  final VoidCallback onUseCurrentGps;
+  final ValueChanged<String> onDestinationChanged;
+  final VoidCallback onClearDestination;
   final VoidCallback onWhenTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     return Container(
-      height: 50,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(OjekRadius.md),
         border: Border.all(color: colors.borderSubtle),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(width: OjekSpacing.sm),
-          Icon(Icons.location_on_outlined, size: 20, color: colors.primaryAction),
-          const SizedBox(width: OjekSpacing.xs),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              onChanged: onChanged,
-              style: OjekTypography.body.copyWith(color: colors.inkPrimary),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: OjekTypography.body.copyWith(color: colors.inkMuted),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-          if (hasText)
-            IconButton(
-              icon: Icon(Icons.close_rounded, size: 18, color: colors.inkSecondary),
-              onPressed: onClear,
-            ),
-          Container(width: 1, height: 24, color: colors.borderSubtle),
-          InkWell(
-            onTap: onWhenTap,
-            borderRadius: const BorderRadius.horizontal(
-              right: Radius.circular(OjekRadius.md),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: OjekSpacing.sm, vertical: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.schedule_rounded, size: 16, color: colors.primaryAction),
-                  const SizedBox(width: 6),
-                  Text(
-                    whenLabel,
-                    style: OjekTypography.caption.copyWith(
-                      color: colors.inkPrimary,
-                      fontWeight: FontWeight.w600,
+          SizedBox(
+            height: 46,
+            child: Row(
+              children: [
+                const SizedBox(width: OjekSpacing.sm),
+                Icon(Icons.trip_origin_rounded, size: 16, color: colors.accentLive),
+                const SizedBox(width: OjekSpacing.xs),
+                Expanded(
+                  child: TextField(
+                    controller: pickupController,
+                    onChanged: onPickupChanged,
+                    style: OjekTypography.body.copyWith(color: colors.inkPrimary),
+                    decoration: InputDecoration(
+                      hintText: pickupHint,
+                      hintStyle: OjekTypography.body.copyWith(color: colors.inkMuted),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
-                ],
-              ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.my_location_rounded,
+                    size: 18,
+                    color: hasPickupText ? colors.accentLive : colors.primaryAction,
+                  ),
+                  tooltip: 'Use current GPS',
+                  onPressed: onUseCurrentGps,
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: colors.borderSubtle),
+          SizedBox(
+            height: 46,
+            child: Row(
+              children: [
+                const SizedBox(width: OjekSpacing.sm),
+                Icon(Icons.location_on_outlined, size: 18, color: colors.danger),
+                const SizedBox(width: OjekSpacing.xs),
+                Expanded(
+                  child: TextField(
+                    controller: destinationController,
+                    focusNode: destinationFocus,
+                    onChanged: onDestinationChanged,
+                    style: OjekTypography.body.copyWith(color: colors.inkPrimary),
+                    decoration: InputDecoration(
+                      hintText: destinationHint,
+                      hintStyle: OjekTypography.body.copyWith(color: colors.inkMuted),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+                if (hasDestinationText)
+                  IconButton(
+                    icon: Icon(Icons.close_rounded, size: 18, color: colors.inkSecondary),
+                    onPressed: onClearDestination,
+                  ),
+                Container(width: 1, height: 22, color: colors.borderSubtle),
+                InkWell(
+                  onTap: onWhenTap,
+                  borderRadius: const BorderRadius.only(
+                    bottomRight: Radius.circular(OjekRadius.md),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: OjekSpacing.sm, vertical: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.schedule_rounded, size: 15, color: colors.primaryAction),
+                        const SizedBox(width: 6),
+                        Text(
+                          whenLabel,
+                          style: OjekTypography.caption.copyWith(
+                            color: colors.inkPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

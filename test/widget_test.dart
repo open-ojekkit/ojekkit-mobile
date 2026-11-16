@@ -20,7 +20,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Use current GPS'));
     await tester.pumpAndSettle();
-    expect(find.text('Jl. Boulevard Barat Raya'), findsOneWidget);
+    expect(find.text('Jl. Boulevard Barat Raya'), findsNWidgets(2));
 
     await tester.tap(find.text('Mall Kelapa Gading'));
     await tester.pumpAndSettle();

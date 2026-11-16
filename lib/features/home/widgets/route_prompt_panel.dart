@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
 
+/// Read-only route summary displayed over the map before a destination is chosen.
 class RoutePromptPanel extends StatelessWidget {
   const RoutePromptPanel({
     super.key,
-    required this.pickupHint,
-    required this.destinationHint,
-    required this.onUseCurrentLocation,
-    required this.onTapDestination,
+    required this.pickupLabel,
+    required this.destinationLabel,
+    required this.emptyText,
     this.pickupAddress,
-    this.onTapPickup,
   });
 
+  final String pickupLabel;
+  final String destinationLabel;
+  final String emptyText;
   final String? pickupAddress;
-  final String pickupHint;
-  final String destinationHint;
-  final VoidCallback onUseCurrentLocation;
-  final VoidCallback onTapDestination;
-  final VoidCallback? onTapPickup;
 
   @override
   Widget build(BuildContext context) {
@@ -48,48 +45,37 @@ class RoutePromptPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(
               OjekSpacing.md,
               OjekSpacing.sm,
-              OjekSpacing.xs,
+              OjekSpacing.md,
               OjekSpacing.md,
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _RouteRow(
+                _ReadOnlyRouteRow(
                   leading: _PickupDot(color: colors.accentLive),
-                  text: hasPickup ? pickupAddress! : pickupHint,
-                  isPlaceholder: !hasPickup,
-                  onTap: onTapPickup ?? onUseCurrentLocation,
-                  trailing: IconButton(
-                    icon: Icon(
-                      Icons.my_location_rounded,
-                      size: 20,
-                      color: hasPickup ? colors.accentLive : colors.primaryAction,
-                    ),
-                    tooltip: 'Use current GPS',
-                    onPressed: onUseCurrentLocation,
-                  ),
+                  label: pickupLabel,
+                  value: hasPickup ? pickupAddress! : emptyText,
+                  isEmpty: !hasPickup,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 10),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Column(
-                      children: [
-                        _DotConnector(color: colors.inkMuted),
-                        const SizedBox(height: 3),
-                        _DotConnector(color: colors.inkMuted),
-                      ],
-                    ),
+                  child: Column(
+                    children: [
+                      _DotConnector(color: colors.inkMuted),
+                      const SizedBox(height: 3),
+                      _DotConnector(color: colors.inkMuted),
+                    ],
                   ),
                 ),
-                _RouteRow(
+                _ReadOnlyRouteRow(
                   leading: Icon(
                     Icons.location_on_rounded,
-                    size: 22,
+                    size: 20,
                     color: colors.danger,
                   ),
-                  text: destinationHint,
-                  isPlaceholder: true,
-                  onTap: onTapDestination,
+                  label: destinationLabel,
+                  value: emptyText,
+                  isEmpty: true,
                 ),
               ],
             ),
@@ -100,47 +86,44 @@ class RoutePromptPanel extends StatelessWidget {
   }
 }
 
-class _RouteRow extends StatelessWidget {
-  const _RouteRow({
+class _ReadOnlyRouteRow extends StatelessWidget {
+  const _ReadOnlyRouteRow({
     required this.leading,
-    required this.text,
-    required this.isPlaceholder,
-    this.trailing,
-    this.onTap,
+    required this.label,
+    required this.value,
+    required this.isEmpty,
   });
 
   final Widget leading;
-  final String text;
-  final bool isPlaceholder;
-  final Widget? trailing;
-  final VoidCallback? onTap;
+  final String label;
+  final String value;
+  final bool isEmpty;
 
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(OjekRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            SizedBox(width: 22, child: Center(child: leading)),
-            const SizedBox(width: OjekSpacing.sm),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: OjekTypography.subtitle.copyWith(
-                  color: isPlaceholder ? colors.inkMuted : colors.inkPrimary,
-                  fontWeight: isPlaceholder ? FontWeight.w500 : FontWeight.w600,
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(width: 22, child: Center(child: leading)),
+          const SizedBox(width: OjekSpacing.sm),
+          Text(
+            '$label: ',
+            style: OjekTypography.caption.copyWith(color: colors.inkMuted),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: OjekTypography.body.copyWith(
+                color: isEmpty ? colors.inkMuted : colors.inkPrimary,
+                fontWeight: isEmpty ? FontWeight.w400 : FontWeight.w600,
               ),
             ),
-            if (trailing != null) trailing!,
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -154,16 +137,16 @@ class _PickupDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 18,
-      height: 18,
+      width: 16,
+      height: 16,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
       ),
       child: Center(
         child: Container(
-          width: 6,
-          height: 6,
+          width: 5,
+          height: 5,
           decoration: const BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
