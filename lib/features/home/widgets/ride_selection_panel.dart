@@ -19,7 +19,9 @@ class RideSelectionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     final l10n = context.l10n;
-    final motorbikeFare = formatIdr(estimateFareIdr(distanceKm, RideVehicle.motorbike));
+    final motorbikeRaw = estimateFareIdr(distanceKm, RideVehicle.motorbike);
+    final motorbikeFare = formatIdr(motorbikeRaw);
+    final motorbikeOriginal = formatIdr(motorbikeRaw + 2000);
     final carFare = formatIdr(estimateFareIdr(distanceKm, RideVehicle.car));
 
     return Container(
@@ -46,16 +48,18 @@ class RideSelectionPanel extends StatelessWidget {
           _VehicleOptionRow(
             icon: Icons.two_wheeler_rounded,
             title: l10n.motorbike,
-            meta: l10n.motorbikeMeta,
+            seats: 1,
+            etaText: 'Est. 2 mins away',
             fare: motorbikeFare,
+            originalFare: motorbikeOriginal,
             selected: selectedVehicle == RideVehicle.motorbike,
             onTap: () => onSelectVehicle(RideVehicle.motorbike),
           ),
-          Divider(height: 1, indent: 72, color: colors.borderSubtle),
           _VehicleOptionRow(
             icon: Icons.directions_car_rounded,
             title: l10n.car,
-            meta: l10n.carMeta,
+            seats: 4,
+            etaText: 'Est. 4 mins away',
             fare: carFare,
             selected: selectedVehicle == RideVehicle.car,
             onTap: () => onSelectVehicle(RideVehicle.car),
@@ -71,16 +75,20 @@ class _VehicleOptionRow extends StatelessWidget {
   const _VehicleOptionRow({
     required this.icon,
     required this.title,
-    required this.meta,
+    required this.seats,
+    required this.etaText,
     required this.fare,
     required this.selected,
     required this.onTap,
+    this.originalFare,
   });
 
   final IconData icon;
   final String title;
-  final String meta;
+  final int seats;
+  final String etaText;
   final String fare;
+  final String? originalFare;
   final bool selected;
   final VoidCallback onTap;
 
@@ -98,17 +106,12 @@ class _VehicleOptionRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: selected ? colors.primaryAction : colors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(OjekRadius.md),
-                ),
+              SizedBox(
+                width: 40,
                 child: Icon(
                   icon,
-                  size: 22,
-                  color: selected ? colors.primaryActionInk : colors.inkPrimary,
+                  size: 30,
+                  color: selected ? colors.accentLive : colors.inkSecondary,
                 ),
               ),
               const SizedBox(width: OjekSpacing.sm),
@@ -116,13 +119,27 @@ class _VehicleOptionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: OjekTypography.subtitle.copyWith(color: colors.inkPrimary),
+                    Row(
+                      children: [
+                        Text(
+                          title,
+                          style: OjekTypography.subtitle.copyWith(color: colors.inkPrimary),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.person, size: 13, color: colors.inkSecondary),
+                        const SizedBox(width: 2),
+                        Text(
+                          '$seats',
+                          style: OjekTypography.caption.copyWith(
+                            color: colors.inkSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      meta,
+                      etaText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
@@ -131,18 +148,27 @@ class _VehicleOptionRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: OjekSpacing.sm),
-              Text(
-                fare,
-                style: OjekTypography.telemetry.copyWith(
-                  color: colors.inkPrimary,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(width: OjekSpacing.xxs),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: colors.inkMuted,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    fare,
+                    style: OjekTypography.telemetry.copyWith(
+                      color: colors.inkPrimary,
+                      fontSize: 15,
+                    ),
+                  ),
+                  if (originalFare != null)
+                    Text(
+                      originalFare!,
+                      style: OjekTypography.caption.copyWith(
+                        color: colors.inkMuted,
+                        fontSize: 12,
+                        decoration: TextDecoration.lineThrough,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
