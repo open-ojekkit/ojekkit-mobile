@@ -153,9 +153,11 @@ class _HomePageState extends State<HomePage> {
                     0,
                     _TripRecord(vehicle: vehicle, destination: destination, fare: fare),
                   );
+                  _navIndex = 1;
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
+                    duration: const Duration(seconds: 2),
                     content: Text(sheetL10n.mockRequestSent(vehicleLabel, destination)),
                   ),
                 );

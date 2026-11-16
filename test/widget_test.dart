@@ -22,11 +22,9 @@ void main() {
 
     expect(find.text('Confirm Car'), findsOneWidget);
     await tester.tap(find.text('Request Car · Rp28.500'));
-    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Activity'));
-    await tester.pumpAndSettle();
+    expect(find.text('Activity'), findsWidgets);
     expect(find.text('Mall Kelapa Gading'), findsOneWidget);
 
     await tester.tap(find.text('Account'));
