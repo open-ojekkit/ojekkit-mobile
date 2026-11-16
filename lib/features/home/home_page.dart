@@ -192,7 +192,9 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildHomeTab(OjekColors colors) {
     final l10n = context.l10n;
+    final hasPickup = _pickupAddress != null && _pickupAddress!.isNotEmpty;
     final hasDestination = _destinationName != null && _destinationName!.isNotEmpty;
+    final isRouteReady = hasPickup && hasDestination;
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
     return Column(
@@ -232,7 +234,7 @@ class _HomePageState extends State<HomePage> {
                     destinationHint: l10n.searchDestination,
                     whenLabel: whenLabel,
                     hasDestinationText: hasDestination,
-                    hasPickupText: _pickupAddress != null && _pickupAddress!.isNotEmpty,
+                    hasPickupText: hasPickup,
                     onPickupChanged: (value) => setState(() {
                       final trimmed = value.trim();
                       _pickupAddress = trimmed.isEmpty ? null : trimmed;
@@ -276,24 +278,55 @@ class _HomePageState extends State<HomePage> {
                 pickup: pickupLocation,
                 destination: _destinationCoords,
                 fleet: mockFleet,
-                bottomOverlayPadding: hasDestination ? 176 : 132,
+                bottomOverlayPadding: isRouteReady ? 264 : 116,
               ),
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: hasDestination
-                    ? RideSelectionPanel(
-                        distanceKm: _distanceKm,
-                        selectedVehicle: _vehicle,
-                        onSelectVehicle: _onVehicleSelected,
-                      )
-                    : RoutePromptPanel(
-                        pickupLabel: l10n.pickup,
-                        destinationLabel: l10n.destination,
-                        emptyText: '—',
-                        pickupAddress: _pickupAddress,
-                      ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(OjekRadius.sheet),
+                    ),
+                    border: Border(top: BorderSide(color: colors.borderSubtle)),
+                  ),
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.bottomCenter,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: OjekSpacing.xs),
+                        Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: colors.borderSubtle,
+                            borderRadius: BorderRadius.circular(OjekRadius.pill),
+                          ),
+                        ),
+                        RoutePromptPanel(
+                          pickupLabel: l10n.pickup,
+                          destinationLabel: l10n.destination,
+                          emptyText: '—',
+                          pickupAddress: _pickupAddress,
+                          destinationAddress: _destinationName,
+                        ),
+                        if (isRouteReady) ...[
+                          Divider(height: 1, color: colors.borderSubtle),
+                          RideSelectionPanel(
+                            distanceKm: _distanceKm,
+                            selectedVehicle: _vehicle,
+                            onSelectVehicle: _onVehicleSelected,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

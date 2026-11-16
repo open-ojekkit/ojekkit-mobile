@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
 
-/// Read-only route summary displayed over the map before a destination is chosen.
+/// Read-only route summary displayed inside the bottom sheet.
 class RoutePromptPanel extends StatelessWidget {
   const RoutePromptPanel({
     super.key,
@@ -9,76 +9,56 @@ class RoutePromptPanel extends StatelessWidget {
     required this.destinationLabel,
     required this.emptyText,
     this.pickupAddress,
+    this.destinationAddress,
   });
 
   final String pickupLabel;
   final String destinationLabel;
   final String emptyText;
   final String? pickupAddress;
+  final String? destinationAddress;
 
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     final hasPickup = pickupAddress != null && pickupAddress!.isNotEmpty;
+    final hasDestination = destinationAddress != null && destinationAddress!.isNotEmpty;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(OjekRadius.sheet),
-        ),
-        border: Border(top: BorderSide(color: colors.borderSubtle)),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OjekSpacing.md,
+        OjekSpacing.xs,
+        OjekSpacing.md,
+        OjekSpacing.sm,
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: OjekSpacing.xs),
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colors.borderSubtle,
-              borderRadius: BorderRadius.circular(OjekRadius.pill),
-            ),
+          _ReadOnlyRouteRow(
+            leading: _PickupDot(color: colors.accentLive),
+            label: pickupLabel,
+            value: hasPickup ? pickupAddress! : emptyText,
+            isEmpty: !hasPickup,
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              OjekSpacing.md,
-              OjekSpacing.sm,
-              OjekSpacing.md,
-              OjekSpacing.md,
-            ),
+            padding: const EdgeInsets.only(left: 10),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ReadOnlyRouteRow(
-                  leading: _PickupDot(color: colors.accentLive),
-                  label: pickupLabel,
-                  value: hasPickup ? pickupAddress! : emptyText,
-                  isEmpty: !hasPickup,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: Column(
-                    children: [
-                      _DotConnector(color: colors.inkMuted),
-                      const SizedBox(height: 3),
-                      _DotConnector(color: colors.inkMuted),
-                    ],
-                  ),
-                ),
-                _ReadOnlyRouteRow(
-                  leading: Icon(
-                    Icons.location_on_rounded,
-                    size: 20,
-                    color: colors.danger,
-                  ),
-                  label: destinationLabel,
-                  value: emptyText,
-                  isEmpty: true,
-                ),
+                _DotConnector(color: colors.inkMuted),
+                const SizedBox(height: 3),
+                _DotConnector(color: colors.inkMuted),
               ],
             ),
+          ),
+          _ReadOnlyRouteRow(
+            leading: Icon(
+              Icons.location_on_rounded,
+              size: 20,
+              color: colors.danger,
+            ),
+            label: destinationLabel,
+            value: hasDestination ? destinationAddress! : emptyText,
+            isEmpty: !hasDestination,
           ),
         ],
       ),
@@ -103,7 +83,7 @@ class _ReadOnlyRouteRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           SizedBox(width: 22, child: Center(child: leading)),

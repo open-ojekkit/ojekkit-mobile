@@ -17,56 +17,36 @@ class RideSelectionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = OjekColors.of(context);
     final l10n = context.l10n;
     final motorbikeRaw = estimateFareIdr(distanceKm, RideVehicle.motorbike);
     final motorbikeFare = formatIdr(motorbikeRaw);
     final motorbikeOriginal = formatIdr(motorbikeRaw + 2000);
     final carFare = formatIdr(estimateFareIdr(distanceKm, RideVehicle.car));
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(OjekRadius.sheet),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _VehicleOptionRow(
+          icon: Icons.two_wheeler_rounded,
+          title: l10n.motorbike,
+          seats: 1,
+          etaText: 'Est. 2 mins away',
+          fare: motorbikeFare,
+          originalFare: motorbikeOriginal,
+          selected: selectedVehicle == RideVehicle.motorbike,
+          onTap: () => onSelectVehicle(RideVehicle.motorbike),
         ),
-        border: Border(top: BorderSide(color: colors.borderSubtle)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: OjekSpacing.xs),
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colors.borderSubtle,
-              borderRadius: BorderRadius.circular(OjekRadius.pill),
-            ),
-          ),
-          const SizedBox(height: OjekSpacing.xs),
-          _VehicleOptionRow(
-            icon: Icons.two_wheeler_rounded,
-            title: l10n.motorbike,
-            seats: 1,
-            etaText: 'Est. 2 mins away',
-            fare: motorbikeFare,
-            originalFare: motorbikeOriginal,
-            selected: selectedVehicle == RideVehicle.motorbike,
-            onTap: () => onSelectVehicle(RideVehicle.motorbike),
-          ),
-          _VehicleOptionRow(
-            icon: Icons.directions_car_rounded,
-            title: l10n.car,
-            seats: 4,
-            etaText: 'Est. 4 mins away',
-            fare: carFare,
-            selected: selectedVehicle == RideVehicle.car,
-            onTap: () => onSelectVehicle(RideVehicle.car),
-          ),
-          const SizedBox(height: OjekSpacing.xs),
-        ],
-      ),
+        _VehicleOptionRow(
+          icon: Icons.directions_car_rounded,
+          title: l10n.car,
+          seats: 4,
+          etaText: 'Est. 4 mins away',
+          fare: carFare,
+          selected: selectedVehicle == RideVehicle.car,
+          onTap: () => onSelectVehicle(RideVehicle.car),
+        ),
+        const SizedBox(height: OjekSpacing.xs),
+      ],
     );
   }
 }
@@ -102,7 +82,7 @@ class _VehicleOptionRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: OjekSpacing.md,
-            vertical: 14,
+            vertical: 12,
           ),
           child: Row(
             children: [
@@ -110,7 +90,7 @@ class _VehicleOptionRow extends StatelessWidget {
                 width: 40,
                 child: Icon(
                   icon,
-                  size: 30,
+                  size: 28,
                   color: selected ? colors.accentLive : colors.inkSecondary,
                 ),
               ),
