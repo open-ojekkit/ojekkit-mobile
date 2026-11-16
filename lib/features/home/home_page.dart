@@ -227,8 +227,8 @@ class _HomePageState extends State<HomePage> {
         : l10n.fromFare('Rp12.000');
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
         Container(
           decoration: BoxDecoration(
@@ -301,69 +301,68 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              OjekSpacing.md,
-              OjekSpacing.md,
-              OjekSpacing.md,
-              OjekSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.chooseRideTitle,
-                  style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-                ),
-                const SizedBox(height: OjekSpacing.sm),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _BentoTile(
-                          icon: Icons.two_wheeler_rounded,
-                          title: l10n.motorbike,
-                          subtitle: l10n.motorbikeMeta,
-                          price: motorbikePrice,
-                          selected: _vehicle == RideVehicle.motorbike && hasDestination,
-                          tall: true,
-                          onTap: () => _onVehicleTap(RideVehicle.motorbike),
-                        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            OjekSpacing.md,
+            OjekSpacing.lg,
+            OjekSpacing.md,
+            OjekSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.chooseRideTitle,
+                style: OjekTypography.title.copyWith(color: colors.inkPrimary),
+              ),
+              const SizedBox(height: OjekSpacing.sm),
+              SizedBox(
+                height: 224,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _BentoTile(
+                        icon: Icons.two_wheeler_rounded,
+                        title: l10n.motorbike,
+                        subtitle: l10n.motorbikeMeta,
+                        price: motorbikePrice,
+                        selected: _vehicle == RideVehicle.motorbike && hasDestination,
+                        tall: true,
+                        onTap: () => _onVehicleTap(RideVehicle.motorbike),
                       ),
-                      const SizedBox(width: OjekSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: _BentoTile(
-                                icon: Icons.directions_car_rounded,
-                                title: l10n.car,
-                                subtitle: l10n.carMeta,
-                                price: carPrice,
-                                selected: _vehicle == RideVehicle.car && hasDestination,
-                                onTap: () => _onVehicleTap(RideVehicle.car),
-                              ),
+                    ),
+                    const SizedBox(width: OjekSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: _BentoTile(
+                              icon: Icons.directions_car_rounded,
+                              title: l10n.car,
+                              subtitle: l10n.carMeta,
+                              price: carPrice,
+                              selected: _vehicle == RideVehicle.car && hasDestination,
+                              onTap: () => _onVehicleTap(RideVehicle.car),
                             ),
-                            const SizedBox(height: OjekSpacing.sm),
-                            Expanded(
-                              child: _BentoTile(
-                                icon: Icons.schedule_rounded,
-                                title: l10n.scheduleTitle,
-                                subtitle: l10n.scheduleMeta(whenLabel),
-                                selected: _scheduleLater,
-                                onTap: () => setState(() => _scheduleLater = !_scheduleLater),
-                              ),
+                          ),
+                          const SizedBox(height: OjekSpacing.sm),
+                          Expanded(
+                            child: _BentoTile(
+                              icon: Icons.schedule_rounded,
+                              title: l10n.scheduleTitle,
+                              subtitle: l10n.scheduleMeta(whenLabel),
+                              selected: _scheduleLater,
+                              onTap: () => setState(() => _scheduleLater = !_scheduleLater),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
@@ -625,8 +624,8 @@ class _BentoTile extends StatelessWidget {
                   else
                     const SizedBox.shrink(),
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: tall ? 46 : 32,
+                    height: tall ? 46 : 32,
                     decoration: BoxDecoration(
                       color: colors.surfaceElevated,
                       borderRadius: BorderRadius.circular(OjekRadius.sm),
@@ -634,7 +633,7 @@ class _BentoTile extends StatelessWidget {
                     ),
                     child: Icon(
                       icon,
-                      size: 18,
+                      size: tall ? 24 : 18,
                       color: selected ? colors.inkPrimary : colors.inkSecondary,
                     ),
                   ),
