@@ -98,7 +98,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navActivity => 'Aktivitas';
 
   @override
-  String get navAccount => 'Akun';
+  String get navAccount => 'Saya';
 
   @override
   String get activityTitle => 'Aktivitas';
@@ -111,10 +111,34 @@ class AppLocalizationsId extends AppLocalizations {
       'Riwayat perjalanan motor dan mobil Anda akan tampil di sini.';
 
   @override
-  String get accountTitle => 'Akun';
+  String get accountTitle => 'Saya';
+
+  @override
+  String get sectionAccount => 'Akun';
+
+  @override
+  String get sectionPreferences => 'Preferensi';
+
+  @override
+  String get sectionSupport => 'Bantuan';
+
+  @override
+  String get manageProfile => 'Kelola Profil';
+
+  @override
+  String get securityPrivacy => 'Keamanan & Privasi';
+
+  @override
+  String get notificationsLabel => 'Notifikasi';
 
   @override
   String get appearanceLabel => 'Mode Gelap';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
 
   @override
   String get languageLabel => 'Bahasa';
@@ -124,4 +148,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get helpCenter => 'Pusat Bantuan';
+
+  @override
+  String get termsPolicies => 'Syarat & Kebijakan';
+
+  @override
+  String get aboutUs => 'Tentang Kami';
 }

@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navActivity => 'Activity';
 
   @override
-  String get navAccount => 'Account';
+  String get navAccount => 'Me';
 
   @override
   String get activityTitle => 'Activity';
@@ -111,10 +111,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your completed motorbike and car rides will appear here.';
 
   @override
-  String get accountTitle => 'Account';
+  String get accountTitle => 'Me';
 
   @override
-  String get appearanceLabel => 'Dark Appearance';
+  String get sectionAccount => 'Account';
+
+  @override
+  String get sectionPreferences => 'Preferences';
+
+  @override
+  String get sectionSupport => 'Support';
+
+  @override
+  String get manageProfile => 'Manage Profile';
+
+  @override
+  String get securityPrivacy => 'Security & Privacy';
+
+  @override
+  String get notificationsLabel => 'Notifications';
+
+  @override
+  String get appearanceLabel => 'Dark Mode';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 
   @override
   String get languageLabel => 'Language';
@@ -124,4 +148,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get helpCenter => 'Help Center';
+
+  @override
+  String get termsPolicies => 'Terms & Policies';
+
+  @override
+  String get aboutUs => 'About Us';
 }

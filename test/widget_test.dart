@@ -1,3 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +59,12 @@ void main() {
         builder: (context, locale, _) => MaterialApp(
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           theme: OjekTheme.dark(),
           home: HomePage(
             localeController: localeController,
@@ -98,5 +106,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lippo Mall Karawaci'), findsOneWidget);
+
+    await tester.tap(find.text('Me'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manage Profile'), findsOneWidget);
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saya'), findsOneWidget);
   });
 }

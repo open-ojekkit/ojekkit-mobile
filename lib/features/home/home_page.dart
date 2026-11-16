@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ojekkit_mobile/design_system/design_system.dart';
 import 'package:ojekkit_mobile/features/home/models/ride_models.dart';
 import 'package:ojekkit_mobile/features/home/widgets/place_suggestions_overlay.dart';
+import 'package:ojekkit_mobile/features/home/widgets/profile_tab.dart';
 import 'package:ojekkit_mobile/features/home/widgets/ride_selection_panel.dart';
 import 'package:ojekkit_mobile/features/home/widgets/route_prompt_panel.dart';
 import 'package:ojekkit_mobile/features/map/ojek_map_view.dart';
@@ -274,7 +275,11 @@ class _HomePageState extends State<HomePage> {
                 child: switch (_navIndex) {
                   0 => _buildHomeTab(colors),
                   1 => _buildActivityTab(colors),
-                  _ => _buildAccountTab(colors),
+                  _ => ProfileTab(
+                      localeController: widget.localeController,
+                      isDark: widget.isDark,
+                      onToggleTheme: widget.onToggleTheme,
+                    ),
                 },
               ),
             ),
@@ -522,57 +527,6 @@ class _HomePageState extends State<HomePage> {
                 }),
               ],
             ),
-    );
-  }
-
-  Widget _buildAccountTab(OjekColors colors) {
-    final l10n = context.l10n;
-    final currentCode = widget.localeController.value.languageCode;
-
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          OjekSpacing.md,
-          OjekSpacing.lg,
-          OjekSpacing.md,
-          OjekSpacing.md,
-        ),
-        children: [
-          Text(
-            l10n.accountTitle,
-            style: OjekTypography.display.copyWith(color: colors.inkPrimary),
-          ),
-          const SizedBox(height: OjekSpacing.lg),
-          OjekSwitch(
-            label: l10n.appearanceLabel,
-            value: widget.isDark,
-            onChanged: (_) => widget.onToggleTheme(),
-          ),
-          Divider(height: 1, color: colors.borderSubtle),
-          const SizedBox(height: OjekSpacing.md),
-          Text(
-            l10n.languageLabel,
-            style: OjekTypography.title.copyWith(color: colors.inkPrimary),
-          ),
-          const SizedBox(height: OjekSpacing.sm),
-          Wrap(
-            spacing: OjekSpacing.xs,
-            children: [
-              OjekChip(
-                label: l10n.languageEnglish,
-                selected: currentCode == 'en',
-                onTap: () => widget.localeController.setLocale(const Locale('en')),
-              ),
-              OjekChip(
-                label: l10n.languageIndonesian,
-                selected: currentCode == 'id',
-                onTap: () => widget.localeController.setLocale(const Locale('id')),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
