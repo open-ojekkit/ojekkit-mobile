@@ -219,12 +219,6 @@ class _HomePageState extends State<HomePage> {
   Widget _buildHomeTab(OjekColors colors) {
     final l10n = context.l10n;
     final hasDestination = _destination != null && _destination!.isNotEmpty;
-    final motorbikePrice = hasDestination
-        ? _formatIdr(_estimateFareIdr(_distanceKm, RideVehicle.motorbike))
-        : l10n.fromFare('Rp5.000');
-    final carPrice = hasDestination
-        ? _formatIdr(_estimateFareIdr(_distanceKm, RideVehicle.car))
-        : l10n.fromFare('Rp12.000');
     final whenLabel = _scheduleLater ? l10n.whenLater : l10n.whenNow;
 
     return ListView(
@@ -317,46 +311,25 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: OjekSpacing.sm),
               SizedBox(
-                height: 224,
+                height: 112,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
                       child: _BentoTile(
-                        icon: Icons.two_wheeler_rounded,
                         title: l10n.motorbike,
                         subtitle: l10n.motorbikeMeta,
-                        price: motorbikePrice,
                         selected: _vehicle == RideVehicle.motorbike && hasDestination,
-                        tall: true,
                         onTap: () => _onVehicleTap(RideVehicle.motorbike),
                       ),
                     ),
                     const SizedBox(width: OjekSpacing.sm),
                     Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: _BentoTile(
-                              icon: Icons.directions_car_rounded,
-                              title: l10n.car,
-                              subtitle: l10n.carMeta,
-                              price: carPrice,
-                              selected: _vehicle == RideVehicle.car && hasDestination,
-                              onTap: () => _onVehicleTap(RideVehicle.car),
-                            ),
-                          ),
-                          const SizedBox(height: OjekSpacing.sm),
-                          Expanded(
-                            child: _BentoTile(
-                              icon: Icons.schedule_rounded,
-                              title: l10n.scheduleTitle,
-                              subtitle: l10n.scheduleMeta(whenLabel),
-                              selected: _scheduleLater,
-                              onTap: () => setState(() => _scheduleLater = !_scheduleLater),
-                            ),
-                          ),
-                        ],
+                      child: _BentoTile(
+                        title: l10n.car,
+                        subtitle: l10n.carMeta,
+                        selected: _vehicle == RideVehicle.car && hasDestination,
+                        onTap: () => _onVehicleTap(RideVehicle.car),
                       ),
                     ),
                   ],
@@ -549,21 +522,15 @@ class _CombinedSearchBar extends StatelessWidget {
 
 class _BentoTile extends StatelessWidget {
   const _BentoTile({
-    required this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
-    this.price,
-    this.tall = false,
   });
 
-  final IconData icon;
   final String title;
   final String subtitle;
-  final String? price;
   final bool selected;
-  final bool tall;
   final VoidCallback onTap;
 
   @override
@@ -585,59 +552,18 @@ class _BentoTile extends StatelessWidget {
           padding: const EdgeInsets.all(OjekSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: (tall ? OjekTypography.title : OjekTypography.subtitle).copyWith(
-                      color: colors.inkPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
-                  ),
-                ],
+              Text(
+                title,
+                style: OjekTypography.title.copyWith(color: colors.inkPrimary),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (price != null)
-                    Flexible(
-                      child: Text(
-                        price!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: OjekTypography.telemetry.copyWith(
-                          color: selected ? colors.accentLive : colors.inkPrimary,
-                          fontSize: tall ? 16 : 14,
-                        ),
-                      ),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  Container(
-                    width: tall ? 46 : 32,
-                    height: tall ? 46 : 32,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(OjekRadius.sm),
-                      border: Border.all(color: colors.borderSubtle),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: tall ? 24 : 18,
-                      color: selected ? colors.inkPrimary : colors.inkSecondary,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: OjekTypography.caption.copyWith(color: colors.inkSecondary),
               ),
             ],
           ),
