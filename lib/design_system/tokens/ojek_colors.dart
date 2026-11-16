@@ -18,6 +18,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
     required this.danger,
     required this.warning,
     required this.headerGlow,
+    required this.brandAccent,
+    required this.brandAccentInk,
   });
 
   final Color bgCanvas;
@@ -35,6 +37,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
   final Color danger;
   final Color warning;
   final Color headerGlow;
+  final Color brandAccent;
+  final Color brandAccentInk;
 
   static const dark = OjekColors(
     bgCanvas: Color(0xFF05070B),
@@ -52,6 +56,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
     danger: Color(0xFFEF4444),
     warning: Color(0xFFF59E0B),
     headerGlow: Color(0xFF13213D),
+    brandAccent: Color(0xFFFF6B00),
+    brandAccentInk: Color(0xFFFFFFFF),
   );
 
   static const light = OjekColors(
@@ -70,6 +76,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
     danger: Color(0xFFDC2626),
     warning: Color(0xFFD97706),
     headerGlow: Color(0xFFF1F5F9),
+    brandAccent: Color(0xFFFF6B00),
+    brandAccentInk: Color(0xFFFFFFFF),
   );
 
   static OjekColors of(BuildContext context) {
@@ -93,6 +101,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
     Color? danger,
     Color? warning,
     Color? headerGlow,
+    Color? brandAccent,
+    Color? brandAccentInk,
   }) {
     return OjekColors(
       bgCanvas: bgCanvas ?? this.bgCanvas,
@@ -110,6 +120,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
       danger: danger ?? this.danger,
       warning: warning ?? this.warning,
       headerGlow: headerGlow ?? this.headerGlow,
+      brandAccent: brandAccent ?? this.brandAccent,
+      brandAccentInk: brandAccentInk ?? this.brandAccentInk,
     );
   }
 
@@ -132,6 +144,8 @@ class OjekColors extends ThemeExtension<OjekColors> {
       danger: Color.lerp(danger, other.danger, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       headerGlow: Color.lerp(headerGlow, other.headerGlow, t)!,
+      brandAccent: Color.lerp(brandAccent, other.brandAccent, t)!,
+      brandAccentInk: Color.lerp(brandAccentInk, other.brandAccentInk, t)!,
     );
   }
 }

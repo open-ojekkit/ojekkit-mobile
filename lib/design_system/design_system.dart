@@ -8,6 +8,7 @@ export 'components/ojek_card.dart';
 export 'components/ojek_controls.dart';
 export 'components/ojek_list_tile.dart';
 export 'components/ojek_route_header.dart';
+export 'components/ojek_swipe_button.dart';
 export 'components/ojek_tab_bar.dart';
 export 'components/ojek_text_field.dart';
 export 'theme/ojek_theme.dart';
