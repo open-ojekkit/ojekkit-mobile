@@ -45,6 +45,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get currentLocation => 'Lokasi Saat Ini';
 
   @override
+  String get setPickupHint => 'Atur titik jemput';
+
+  @override
   String get destination => 'Tujuan';
 
   @override

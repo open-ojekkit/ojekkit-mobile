@@ -4,20 +4,26 @@ import 'package:ojekkit_mobile/design_system/design_system.dart';
 class RoutePromptPanel extends StatelessWidget {
   const RoutePromptPanel({
     super.key,
-    required this.pickupAddress,
+    required this.pickupHint,
     required this.destinationHint,
+    required this.onUseCurrentLocation,
     required this.onTapDestination,
+    this.pickupAddress,
     this.onTapPickup,
   });
 
-  final String pickupAddress;
+  final String? pickupAddress;
+  final String pickupHint;
   final String destinationHint;
+  final VoidCallback onUseCurrentLocation;
   final VoidCallback onTapDestination;
   final VoidCallback? onTapPickup;
 
   @override
   Widget build(BuildContext context) {
     final colors = OjekColors.of(context);
+    final hasPickup = pickupAddress != null && pickupAddress!.isNotEmpty;
+
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -42,16 +48,25 @@ class RoutePromptPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(
               OjekSpacing.md,
               OjekSpacing.sm,
-              OjekSpacing.md,
+              OjekSpacing.xs,
               OjekSpacing.md,
             ),
             child: Column(
               children: [
                 _RouteRow(
                   leading: _PickupDot(color: colors.accentLive),
-                  text: pickupAddress,
-                  isPlaceholder: false,
-                  onTap: onTapPickup,
+                  text: hasPickup ? pickupAddress! : pickupHint,
+                  isPlaceholder: !hasPickup,
+                  onTap: onTapPickup ?? onUseCurrentLocation,
+                  trailing: IconButton(
+                    icon: Icon(
+                      Icons.my_location_rounded,
+                      size: 20,
+                      color: hasPickup ? colors.accentLive : colors.primaryAction,
+                    ),
+                    tooltip: 'Use current GPS',
+                    onPressed: onUseCurrentLocation,
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 10),
@@ -90,12 +105,14 @@ class _RouteRow extends StatelessWidget {
     required this.leading,
     required this.text,
     required this.isPlaceholder,
+    this.trailing,
     this.onTap,
   });
 
   final Widget leading;
   final String text;
   final bool isPlaceholder;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
@@ -105,7 +122,7 @@ class _RouteRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(OjekRadius.sm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
             SizedBox(width: 22, child: Center(child: leading)),
@@ -121,6 +138,7 @@ class _RouteRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (trailing != null) trailing!,
           ],
         ),
       ),

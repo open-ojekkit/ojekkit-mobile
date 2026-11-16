@@ -11,6 +11,7 @@
   "selectDestinationHint": "Pilih tujuan terlebih dahulu",
   "fromFare": "Mulai {fare}",
   "currentLocation": "Lokasi Saat Ini",
+  "setPickupHint": "Atur titik jemput",
   "destination": "Tujuan",
   "pickup": "Jemput",
   "motorbike": "Motor",

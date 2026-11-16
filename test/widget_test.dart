@@ -14,9 +14,13 @@ void main() {
     expect(find.text('Where to today?'), findsOneWidget);
     expect(find.byType(OjekMapView), findsOneWidget);
     expect(find.byType(RoutePromptPanel), findsOneWidget);
-    expect(find.text('Jl. Boulevard Barat Raya'), findsOneWidget);
+    expect(find.text('Set pickup location'), findsOneWidget);
     expect(find.text('Motorbike'), findsNothing);
     expect(find.text('Car'), findsNothing);
+
+    await tester.tap(find.byTooltip('Use current GPS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jl. Boulevard Barat Raya'), findsOneWidget);
 
     await tester.tap(find.text('Mall Kelapa Gading'));
     await tester.pumpAndSettle();

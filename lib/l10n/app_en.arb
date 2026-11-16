@@ -16,6 +16,7 @@
     }
   },
   "currentLocation": "Current Location",
+  "setPickupHint": "Set pickup location",
   "destination": "Destination",
   "pickup": "Pickup",
   "motorbike": "Motorbike",

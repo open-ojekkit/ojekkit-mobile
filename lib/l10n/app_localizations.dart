@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Current Location'**
   String get currentLocation;
 
+  /// No description provided for @setPickupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set pickup location'**
+  String get setPickupHint;
+
   /// No description provided for @destination.
   ///
   /// In en, this message translates to:

@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentLocation => 'Current Location';
 
   @override
+  String get setPickupHint => 'Set pickup location';
+
+  @override
   String get destination => 'Destination';
 
   @override

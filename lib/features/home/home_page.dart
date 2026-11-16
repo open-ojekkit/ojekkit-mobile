@@ -27,6 +27,7 @@ class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   RideVehicle _vehicle = RideVehicle.motorbike;
+  String? _pickupAddress;
   String? _destinationName;
   LatLng? _destinationCoords;
   double _distanceKm = 3.4;
@@ -84,7 +85,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: OjekSpacing.sm),
             OjekRouteHeader(
               originTitle: sheetL10n.pickup,
-              originAddress: 'Jl. Boulevard Barat Raya',
+              originAddress: _pickupAddress ?? 'Jl. Boulevard Barat Raya',
               destinationTitle: sheetL10n.destination,
               destinationAddress: destination,
             ),
@@ -272,8 +273,12 @@ class _HomePageState extends State<HomePage> {
                         onSelectVehicle: _onVehicleSelected,
                       )
                     : RoutePromptPanel(
-                        pickupAddress: 'Jl. Boulevard Barat Raya',
+                        pickupAddress: _pickupAddress,
+                        pickupHint: l10n.setPickupHint,
                         destinationHint: l10n.searchDestination,
+                        onUseCurrentLocation: () => setState(
+                          () => _pickupAddress = 'Jl. Boulevard Barat Raya',
+                        ),
                         onTapDestination: () => _searchFocus.requestFocus(),
                       ),
               ),
